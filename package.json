@@ -1,0 +1,23 @@
+{
+  "name": "amzssa-visual-studio",
+  "version": "1.0.0",
+  "description": "卖家互助团（AMZSSA）开源 AI 电商视觉工作台：无限画布节点流、材质颜色100%像素锁、多角度同景套图与短视频拉片复刻",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js 3000",
+    "start:lan": "cross-env CANVAS_BIND_HOST=0.0.0.0 node server.js 3000"
+  },
+  "keywords": [
+    "ai",
+    "ecommerce",
+    "infinite-canvas",
+    "product-photography",
+    "gemini",
+    "amzssa"
+  ],
+  "author": "卖家互助团 (AMZSSA)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

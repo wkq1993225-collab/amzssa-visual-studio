@@ -1,0 +1,100 @@
+[
+  {
+    "id": "amzssa-vid-01-unbox-expand",
+    "title": "【Flow 首尾帧 · 物理比喻】产品开箱状态破袋 → 高质感饱满立体鼓起 + 弹弓舒展定型",
+    "description": "融合夏夏「28字物理比喻提示词法」：『真空膜划开瞬间，包装开箱状态像拉满的弹弓破袋蓄力舒展，30D海绵像刚出炉舒芙蕾由内向外饱满鼓胀定型』。首帧放产品包装箱/包装开箱状态，尾帧放展开后的美式客厅大沙发成品图，彻底治好 AI 视频软塌变形！",
+    "prompt": "Photorealistic unboxing physics transformation in a bright sunlit modern American living room. Starting from the compact neatly packaged product box on the floor on the cream wool rug, the instant the clear film splits open, the tightly coiled sofa releases stored elastic energy like a drawn slingshot unfurling briskly across the rug and being softly caught by a trampoline; simultaneously, its 30D high-density boneless foam core breathes in deeply and swells upward and outward like a freshly baked soufflé rising steadily to full, taut, plump architectural volume until it locks seamlessly into the exact wide low-slung tailored sofa of the final frame. Zero limpness, zero sagging, steady locked-off tripod camera with subtle gentle push-in, consistent morning window sunlight, natural fabric ripples settling smoothly, zero distortion, zero text.",
+    "coverUrl": "/amzssa-presets/thumbs/vid_unbox_expand.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "Flow首尾帧",
+      "物理比喻防软塌",
+      "开箱膨胀",
+      "爆款引流",
+      "Omni-1.2"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "16:9"
+  },
+  {
+    "id": "amzssa-vid-02-livingroom-ambience",
+    "title": "【Flow 单图微动态 · 物理比喻】轻纱拂光客厅氛围（独立站 Hero 锁轮廓）",
+    "description": "融合夏夏物理比喻心法：『白纱窗帘像丝绸被晨风轻轻托起拂动，树影光斑如水波在饱满沙发面上缓缓流淌，沙发本身如大理石雕像纹丝不动』。适合独立站首屏与主图氛围片，严防沙发变形。",
+    "prompt": "Ultra-subtle cinematic architectural lifestyle video starting from the exact living room sofa photograph. Keep the sofa's structure, proportions, seams, and upholstery 100% anchored like carved stone with zero morphing or wobble. A silky gimbal micro-dolly glides forward as sheer white linen curtains billow gently like weightless silk lifted by a warm morning breeze, casting dappled golden sunlight shadows that flow like calm water ripples across the oak floor and crisp woven sofa texture. Tranquil luxury DTC brand hero mood, 24fps filmic natural lighting, crisp 1080p clarity, no people, no text.",
+    "coverUrl": "/amzssa-presets/thumbs/vid_ambience.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "独立站Hero",
+      "物理比喻",
+      "晨光微动",
+      "防变形锁主体"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "16:9"
+  },
+  {
+    "id": "amzssa-vid-03-foam-bounce",
+    "title": "【Flow 卖点特写 · 物理比喻】手掌深压 高质感饱满坐垫 · 水床波纹阻尼秒回顶",
+    "description": "融合夏夏物理比喻心法：『手掌深压坐垫像厚水床漾开一圈柔波，松手瞬间带阻尼秒回平挺原状，30D海绵撑起不留一丝折痕』。直观证明无骨主推沙发/家居单品的支撑弹性与抗塌陷实力。",
+    "prompt": "Tactile commercial macro video of the exact plush sofa seat cushion from the reference image. A single clean human hand enters from the right frame and presses deeply into the textured upholstery; under pressure the seat yields with rich hydraulic cushioning like a thick luxury waterbed sending one soft fabric ripple outward, holds for one beat, and the instant the hand lifts away, the 30D high-resilience foam snaps smoothly back upward with buoyant damped springiness like a rising soufflé crust restoring the cushion to its original crisp, taut, wrinkle-free silhouette. Warm directional window daylight highlighting fabric weave fibers, locked-off macro lens, authentic physics, zero text.",
+    "coverUrl": "/amzssa-presets/thumbs/vid_foam_bounce.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "水床阻尼回顶",
+      "物理比喻防软塌",
+      "高密度海绵",
+      "TikTok混剪"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "9:16"
+  },
+  {
+    "id": "amzssa-vid-04-3quarter-orbit",
+    "title": "【Flow 轮廓展示 · 物理比喻】气垫滑轨 15° 缓绕展现沙发饱满坐深与扶手",
+    "description": "融合夏夏物理比喻心法：『镜头如冰壶滑过抛光木轨般匀速微弧环绕，阳光如丝带滑过灯芯绒棱线，立体呈现饱满扶手与宽阔坐深』。稳态环绕零穿帮。",
+    "prompt": "Commercial architectural product showcase camera move gliding 15 degrees in a gentle arc around the exact sofa from the reference image, moving with the frictionless, weighted poise of a curling stone sliding on a motorized cinema rail. Strictly lock exact sofa geometry, wide armrest contour, cushion stitching, and taut 30D foam volume with zero wobble. Soft natural window highlights sweep like a ribbon of warm light across the tactile corduroy/chenille ridges, emphasizing generous seat depth and grounded modern silhouette. 35mm cinema lens, crisp focus, high-end furniture brand aesthetic, no flickering, no text.",
+    "coverUrl": "/amzssa-presets/thumbs/vid_orbit.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "平滑环绕",
+      "立体展示",
+      "Amazon主图视频",
+      "Veo-3.1"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "16:9"
+  },
+  {
+    "id": "amzssa-vid-05-mattress-unroll",
+    "title": "【Flow 床垫专用 · 物理比喻】床垫/寝具单品 / Topper 铺展 · 云朵吸气充盈回弹",
+    "description": "融合夏夏物理比喻心法：『真空卷展开如云朵深吸一口气逐寸充盈鼓起，绗缝针织表层像刚烘干的羽绒被一样蓬松平整、边角硬挺』。适合床垫/寝具单品与记忆棉薄垫。",
+    "prompt": "Peaceful commercial bedroom showcase video featuring the exact compressed foam mattress / topper from the reference image. As the unrolled mattress settles onto the bed frame, its layered memory foam breathes in like a sunlit cloud inflating inch-by-inch until the quilted breathable knit surface plumps evenly like a freshly fluffed hotel duvet with crisp, squared piping corners and zero sagging edges. Warm morning sunlight drifts across the quilting texture while a low-angle slider glides steadily past the tailored side gusset. Natural 24fps cinematic clarity, zero text.",
+    "coverUrl": "/amzssa-presets/thumbs/vid_mattress.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "床垫/寝具单品视频",
+      "物理比喻防软塌",
+      "Topper",
+      "主卧氛围"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "16:9"
+  },
+  {
+    "id": "amzssa-vid-06-spill-drop-roll",
+    "title": "【Flow 三防特写 · 物理比喻】水珠在防猫抓面料上如荷叶水银珠丝滑滚落",
+    "description": "融合夏夏物理比喻心法：『清澈水珠落上高密面料像滚上荷叶的水银珠，圆润聚珠零浸润、顺着微斜纹理丝滑滑落不留一丝湿痕』。社媒投流极高转化三防演示切片。",
+    "prompt": "Macro slow-motion commercial demonstration video focusing tightly on the textured upholstery surface of the EXACT sofa from the reference image. Keep the fabric weave and color 100% crisp and authentic. Clean glistening droplets of clear water land softly on the angled plush cushion fabric and instantly bead up like liquid mercury pearls on a lotus leaf, gliding effortlessly downhill across the tightly woven fibers with crisp surface tension and leaving zero dark damp spot behind. Warm directional window sunlight sparkling off the rolling water pearls, locked-off steady 85mm macro cinema lens, photorealistic physics, zero text, zero logos.",
+    "coverUrl": "/amzssa-presets/thumbs/vid_spill_drop.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "Castlery同款",
+      "荷叶滚珠物理比喻",
+      "防泼水视频",
+      "TikTok切片",
+      "高转化"
+    ],
+    "author": "卖家互助团独立站视觉库",
+    "imageSize": "9:16"
+  }
+]

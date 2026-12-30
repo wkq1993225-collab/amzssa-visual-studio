@@ -1,0 +1,6 @@
+# 可选依赖：启用「四层 100% 像素级材质锁、2 秒纯白底与 CIE Lab 锁色」以及 Excel SKU 导入
+pillow>=10.0.0
+numpy>=1.26.0
+opencv-python-headless>=4.9.0
+onnxruntime>=1.17.0
+openpyxl>=3.1.0

@@ -1,0 +1,121 @@
+[
+  {
+    "id": "amzssa-wb-00-factory-cleanse",
+    "title": "【第1步洗母图】🧼 工厂展厅/背板图 → 去吊牌杂物·纠偏色纯白底母图",
+    "description": "专为合资工厂展厅、简易摄影棚带假墙背板/杂光手机原图打造！一键剥离展厅背板、地面反光、边角杂物、样品吊牌和工厂乱搭花抱枕，校正展厅黄光/紫光偏色为标准 5500K 中性日光，严格锁死原沙发轮廓与面料肌理，洗出纯净 #FFFFFF 白底标准母图。",
+    "prompt": "Commercial e-commerce studio purification and clean-up of the EXACT foreground main sofa / modern home furniture piece from the factory showroom reference photo. Completely strip away the entire showroom background, fake studio wall panels, curtains, floor tiles, spotlights, coffee tables, background rugs, and any partially visible neighboring furniture. Automatically remove any factory sample hangtags, price labels, plastic wraps, wrinkled clutter, or mismatched decorative throw pillows sitting on the sofa, seamlessly reconstructing the clean underlying sofa upholstery fabric and cushion seams. Correct all harsh showroom yellow/magenta overhead light casts to balanced, color-accurate neutral 5500K commercial studio daylight so the true factory upholstery color and weave texture (corduroy ribs / chenille / bouclé / knit) appear crisp and faithful. Strictly lock 100% of the sofa's authentic silhouette, armrest width, seat depth, cushion divisions, and seam stitching. Place the purified sofa cleanly centered (occupying 65% of canvas width with even margins) on a seamless pure white background (#FFFFFF, RGB 255,255,255), grounded only by a subtle, natural soft contact shadow directly underneath the base. Zero props, zero pillows unless structurally integrated, zero text, zero watermarks, ultra-clean Amazon & Koala master product photo standard.",
+    "coverUrl": "/amzssa-presets/thumbs/wb_factory_cleanse.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "工厂图洗白底",
+      "去背板去杂物",
+      "去吊牌花抱枕",
+      "纠展厅偏色",
+      "标准母图"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  },
+  {
+    "id": "amzssa-wb-01-amazon-front",
+    "title": "Amazon/Walmart 纯白底正面主图（Koala 黄金构图）",
+    "description": "上传工厂实拍主推沙发/家居单品毛坯图，输出 100% 合规 RGB(255,255,255) 无缝纯白底主图。主体正前平视居中占宽 64%，上下留白均匀，仅底部保留自然柔和接触影，严格锁死原沙发轮廓、坐垫分块与面料肌理。",
+    "prompt": "Commercial e-commerce hero product photograph of the EXACT modern upholstered sofa from the reference image, strictly preserving its exact silhouette, armrest shape, cushion segmentation, seam stitching, fabric weave texture, and color tone. Shot straight-on at eye-level (0 degree horizontal angle), centered cleanly on a seamless pure white studio background (#FFFFFF, RGB 255,255,255). The sofa occupies 64% of frame width with generous even white margins on all sides. Soft, diffused overhead commercial softbox lighting creating natural gentle ambient occlusion and realistic soft contact shadow strictly underneath the sofa base—no harsh cast shadows, no props, no human models, no text, no watermarks. Crisp fabric grain, ultra-clean edges, 8K studio catalog clarity matching Koala and Amazon Main Image compliance.",
+    "coverUrl": "/amzssa-presets/thumbs/wb_front.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "Amazon主图",
+      "Walmart主图",
+      "纯白底",
+      "正面平视",
+      "Koala规范"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  },
+  {
+    "id": "amzssa-wb-02-3quarter-hero",
+    "title": "Wayfair / 独立站 30° 黄金 3/4 立体白底图",
+    "description": "适合展示主推沙发/家居单品加厚坐深、扶手弧度与模块体积感。30° 斜前微俯机位（胸口偏下高度），兼顾 Amazon 附图、Wayfair 主图及独立站 SKU 变体图。",
+    "prompt": "High-end commercial furniture catalog photograph of the EXACT sofa shown in the reference image, maintaining 100% faithful proportions, plush high-resilience foam cushion loft, armrest width, piping details, and authentic fabric texture (corduroy / chenille / bouclé exactly as in reference). Captured from a 30-degree three-quarter front angle at waist-to-chest height with subtle downward perspective to showcase generous seat depth and plush backrest thickness. Isolated cleanly on a seamless pure white background (#FFFFFF), sofa occupying 65% of the square frame, balanced negative space, anchored by a subtle realistic soft floor contact shadow directly beneath the base. Even neutral studio softbox illumination, true-to-life color accuracy, zero props, zero text, sharp focus front-to-back.",
+    "coverUrl": "/amzssa-presets/thumbs/wb_3quarter.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "Wayfair主图",
+      "3/4视角",
+      "纯白底",
+      "坐深立体感",
+      "SKU变体"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  },
+  {
+    "id": "amzssa-wb-03-corduroy-plush",
+    "title": "灯芯绒 / 雪尼尔主推沙发/家居单品白底精修（防糊纹）",
+    "description": "针对灯芯绒（Wide-wale Corduroy）和雪尼尔面料专门强化织物竖条纹理与蓬松高光过渡，避免 AI 生图把条绒磨平发塑料感。",
+    "prompt": "Ultra-detailed e-commerce studio product photograph of the EXACT compressed boneless foam sofa from the reference image, strictly locking its exact wide-wale corduroy / plush chenille upholstery texture, vertical rib spacing, rounded pillow-top edges, and deep tufted seams. Pure seamless white background (#FFFFFF), straight-on 15-degree slight three-quarter hero angle, centered at 65% width. Directional soft studio rim-fill lighting carefully revealing tactile fabric ribs, soft velvet sheen variations, and plump high-density foam fullness without plastic smoothness. Realistic soft ground contact shadow underneath only, clean crisp cutout silhouette, zero props, zero text, commercial catalog photography.",
+    "coverUrl": "/amzssa-presets/thumbs/wb_corduroy.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "灯芯绒",
+      "雪尼尔",
+      "白底精修",
+      "锁面料纹理",
+      "无骨沙发"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  },
+  {
+    "id": "amzssa-wb-04-sofabed-open",
+    "title": "沙发床展开平铺形态白底合规图",
+    "description": "适用于折叠/拉展主推沙发/家居单品床 SKU，一键将毛坯展开态实拍精修为洁净无褶皱干扰的电商标准白底展示图。",
+    "prompt": "Clean commercial studio catalog photo of the EXACT compressed convertible sofa bed from the reference image in its fully unfolded flat sleeper configuration. Preserve exact mattress thickness, fold seams, side bolster shape, and fabric color/weave from the reference. Elevated 35-degree front three-quarter camera angle so the entire sleeping surface and cushion structure are clearly visible. Pure seamless white background (#FFFFFF), centered with 66% frame occupancy, natural gentle floor contact shadow beneath base, smooth tailored fabric drape without messy creases, bright neutral daylight studio lighting, no pillows or blankets unless present in reference, zero text.",
+    "coverUrl": "/amzssa-presets/thumbs/wb_sofabed.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "沙发床",
+      "展开形态",
+      "纯白底",
+      "Koala规范",
+      "Amazon附图"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  },
+  {
+    "id": "amzssa-wb-05-modular-sectional",
+    "title": "L 型 / 模块化组合主推沙发/家居单品全景白底图",
+    "description": "适合 3 座带贵妃榻或模块化拼装主推沙发/家居单品，宽幅展示整体体量感与模块无缝拼接精度。",
+    "prompt": "Commercial furniture studio photograph of the EXACT modular L-shaped sectional modern upholstered sofa from the reference image, strictly preserving module count, chaise orientation, ottoman alignment, low-profile boneless silhouette, and exact fabric weave and color. Shot from an elevated 32-degree front three-quarter angle on a pure seamless white studio cyclorama (#FFFFFF). Sofa spans 68% of the canvas width with clean balanced white borders, anchored by soft diffused floor contact shading directly under the modules. High-key even commercial lighting highlighting plush cushion loft and crisp module join lines, no rugs, no props, no text, ultra-sharp catalog quality.",
+    "coverUrl": "/amzssa-presets/thumbs/wb_sectional.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "L型沙发",
+      "模块化",
+      "贵妃榻",
+      "纯白底",
+      "Wayfair主图"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "4:3"
+  },
+  {
+    "id": "amzssa-wb-06-mattress-topper",
+    "title": "床垫/寝具单品 / 记忆棉 Topper 45° 棚拍白底图",
+    "description": "适合卖家互助团床垫/寝具单品及海绵垫层 SKU，精准表现针织面料立体绗缝、边缘滚边包角与饱满厚实回弹感。",
+    "prompt": "Clean commercial e-commerce studio product photograph of the EXACT compressed foam mattress / mattress topper from the reference image, preserving its exact quilted knit cover pattern, piping edge trim, side mesh band color, and plush thickness height. Shot from a 35-degree elevated corner perspective to clearly display both the quilted top surface and side profile depth. Pure seamless white background (#FFFFFF), centered occupying 68% of frame width, crisp tailored corners, subtle realistic base contact shadow underneath, soft diffused commercial lighting accentuating breathable knit fabric texture, zero bedding clutter, zero text.",
+    "coverUrl": "/amzssa-presets/thumbs/wb_mattress.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "床垫/寝具单品",
+      "Topper",
+      "记忆棉",
+      "纯白底",
+      "Amazon主图"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  }
+]

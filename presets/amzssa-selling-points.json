@@ -1,0 +1,119 @@
+[
+  {
+    "id": "amzssa-sp-01-box-vs-sofa",
+    "title": "Product Unboxing & Lifestyle 真空产品包装箱 vs 展开大沙发体量反差底图",
+    "description": "主推沙发/家居单品头号爆款卖点图！左侧放置紧凑牛皮纸快递箱（单人可推进公寓电梯），右侧呈现完全膨胀后的大尺寸实拍沙发，留出顶部干净区域供运营叠排卖点文字。",
+    "prompt": "Clean split-concept commercial product studio photograph illustrating the dramatic space-saving magic of a compact-packaged ecommerce product showcase. On the right two-thirds sits the EXACT full-sized, fully expanded plush sofa from the reference image, strictly preserving its silhouette, cushions, and fabric weave. Positioned neatly on the left foreground beside it is a sleek, compact, unbranded kraft cardboard shipping box (approximately 1/5 the volume of the sofa, sized easily for narrow apartment doorways and elevators), with realistic scale comparison. Both sit on a bright, seamless light-warm-gray architectural studio floor with generous clean negative space in the upper third for marketing typography. Soft even commercial daylight studio lighting, realistic soft ground contact shadows, crisp edges, zero text, zero logos, zero watermarks.",
+    "coverUrl": "/amzssa-presets/thumbs/sp_box_compare.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "产品包装箱对比",
+      "Product Unboxing & Lifestyle",
+      "核心卖点",
+      "A+头图",
+      "留白排版"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "16:9"
+  },
+  {
+    "id": "amzssa-sp-02-foam-cutaway",
+    "title": "高密度高回弹海绵多层结构半剖面图（工业级 CGI）",
+    "description": "直观消除欧美买家对“无骨主推沙发/家居单品塌不塌陷”的最大顾虑：展示表层透气织物 + 蓬松舒适软弹层 + 底层 30D+ 高密度高回弹支撑海绵基底，干净无乱码英文。",
+    "prompt": "Precision 3D commercial product cutaway illustration based on the EXACT modern upholstered sofa from the reference image. Show the sofa at a 35-degree front three-quarter view with one front corner section cleanly sliced in an architectural cross-section cutaway, revealing clearly distinct internal comfort layers: (1) outer tactile upholstery fabric with neat seam stitching matching the reference, (2) plush breathable soft comfort fiber/gel-foam top layer, (3) thick high-density, high-resilience solid supportive polyurethane foam core block with crisp uniform cellular texture and zero sagging. Set on a spotless soft light-gray seamless studio background (#F4F4F2) with balanced empty space around the cutaway for clean infographic callouts. Crisp studio lighting, realistic foam micro-texture, industrial design rendering clarity, strictly NO text, NO numbers, NO arrows, NO labels inside the image.",
+    "coverUrl": "/amzssa-presets/thumbs/sp_foam_cutaway.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "高回弹海绵",
+      "剖面结构图",
+      "消除塌陷顾虑",
+      "CGI渲染",
+      "无乱码底图"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  },
+  {
+    "id": "amzssa-sp-03-dimension-studio",
+    "title": "West Elm 同款浅灰无影棚 CGI 尺寸标注洁净底图",
+    "description": "复刻 West Elm Harmony-03 规范：高洁净浅灰无缝棚拍、3/4 微俯视角居左偏中、四周大面积留白供运营直接叠画英寸（inch）长宽高/坐深尺寸标注线。",
+    "prompt": "Ultra-clean studio CGI-style architectural catalog photograph of the EXACT sofa from the reference image, strictly maintaining accurate proportions and upholstery texture. Shot from a 30-degree elevated front three-quarter angle, positioned cleanly slightly off-center on a seamless soft light neutral gray studio cyclorama (#EFEFED) with generous uniform margins on all four sides designed specifically for overlaying dimension lines later. Even overhead diffused studio illumination with only a delicate soft shadow anchoring the sofa base. Razor-sharp edges, neutral balanced color temperature, strictly zero props, zero text, zero dimension lines, zero numbers.",
+    "coverUrl": "/amzssa-presets/thumbs/sp_dimension_base.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "尺寸标注底图",
+      "WestElm规范",
+      "浅灰无影棚",
+      "Amazon附图"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  },
+  {
+    "id": "amzssa-sp-04-fabric-macro",
+    "title": "面料可触摸颗粒感 + 精密走线微距特写（高信任细节图）",
+    "description": "复刻 West Elm 细节图规范：镜头贴近坐垫圆角与包边缝线，侧逆柔光拉出真实灯芯绒/雪尼尔纤维立体层次，大幅提升高客单大件网购信任感。",
+    "prompt": "Intimate macro close-up product photograph focusing tightly on the cushion corner, tailored seam stitching, and tactile upholstery fabric of the EXACT sofa from the reference image. The fabric fills 90% of the frame with a softly blurred bright sunlit living room edge subtly visible in the top corner. Gentle directional raking natural daylight highlights the rich three-dimensional woven yarn texture, plush nap softness, dense tight stitching quality, and plump curved cushion edge. Medium sharpness, low-contrast refined editorial color grade emphasizing touchable luxury and durable craftsmanship, zero text, shallow depth of field 85mm macro photography.",
+    "coverUrl": "/amzssa-presets/thumbs/sp_fabric_macro.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "面料微距",
+      "缝线细节",
+      "材质信任感",
+      "WestElm规范",
+      "Amazon附图"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "1:1"
+  },
+  {
+    "id": "amzssa-sp-05-no-assembly-3step",
+    "title": "免工具 3 步开箱即用（无字干净三联视觉底图）",
+    "description": "直观表达“不用螺丝刀、无需安装、剪袋等待即享大沙发”的跨境电商家居核心省心卖点，画面纯净无乱码字，便于运营直接叠 1/2/3 步骤标题。",
+    "prompt": "Clean horizontal three-panel editorial visual storyboard in a bright minimalist sunlit living room showing the effortless zero-assembly unboxing of the EXACT modern upholstered sofa from the reference image. Panel 1 (left): compact unbranded kraft shipping box standing cleanly on light oak floor. Panel 2 (center): factory-sealed rolled foam sofa bundle gently expanding inside clear wrap right after opening on the cream area rug. Panel 3 (right): the EXACT fully expanded, plush, ready-to-lounge sofa from the reference image styled neatly with a folded throw blanket. Consistent bright natural window lighting, matching Scandinavian oak floor and matte white wall across all three frames, clean visual separation, strictly NO text, NO numbers, NO icons, photorealistic commercial photography.",
+    "coverUrl": "/amzssa-presets/thumbs/sp_unbox_3step.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "免工具安装",
+      "3步开箱",
+      "A+横幅",
+      "主推沙发/家居单品卖点"
+    ],
+    "author": "卖家互助团视觉标准库",
+    "imageSize": "16:9"
+  },
+  {
+    "id": "amzssa-sp-06-modular-combos",
+    "title": "Cozey/Castlery 同款模块化自由拼装组合洁净棚拍底图",
+    "description": "对标 Cozey 与 Castlery 模块化爆款卖点图：在浅暖灰无缝无影棚里高机位展示沙发灵活组合延展性，四周留白干净，方便运营标注 2座 / 3座 / L型 / U型 自由扩展方案。",
+    "prompt": "Ultra-clean architectural studio catalog showcase inspired by Cozey and Castlery modular sofa diagrams, featuring the EXACT modular sofa from the reference image displayed cleanly from an elevated 40-degree front three-quarter vantage point on a bright seamless warm light-gray studio cyclorama (#F3F2EF). Strictly lock 100% of the sofa's exact module geometry, cushion loft, seam divisions, and upholstery fabric color/weave. Show the crisp tailored modular blocks aligned seamlessly with subtle architectural shadow lines highlighting flexible reconfigurability, surrounded by generous clean studio negative space above and to the sides for later layout labels. Even diffused commercial softbox lighting, crisp shadows under base only, strictly zero text, zero arrows, zero icons, zero props.",
+    "coverUrl": "/amzssa-presets/thumbs/sp_modular_combos.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "模块化拼装",
+      "Cozey同款",
+      "Castlery同款",
+      "自由组合",
+      "A+底图"
+    ],
+    "author": "卖家互助团独立站视觉库",
+    "imageSize": "16:9"
+  },
+  {
+    "id": "amzssa-sp-07-pet-scratch-resistant",
+    "title": "养宠防猫抓高密编织耐磨特写（消除养猫顾虑转化图）",
+    "description": "欧美超 65% 家庭养宠！微距展示高密灯芯绒/雪尼尔面料紧密防勾丝结构，一只温顺猫咪爪垫轻搭在完好无损的沙发扶手上，极具说服力的防抓耐磨卖点附图。",
+    "prompt": "Tactile commercial lifestyle close-up photograph highlighting the pet-friendly, scratch-resistant tightly woven upholstery of the EXACT sofa from the reference image. Strictly preserve 100% of the sofa's exact fabric weave, dense rib texture, piping seams, and color tone. On the rounded plush armrest corner in sharp focus, a calm domestic cat gently rests its soft paw pads against the pristine, completely snag-free, intact dense fabric fibers (zero torn threads, zero scratches, zero damage). Bright sunlit modern American living room softly blurred in the background, crisp raking morning daylight showcasing tight weave density and durability, warm natural editorial color grading, strictly zero text, zero icons, photorealistic 85mm macro lens.",
+    "coverUrl": "/amzssa-presets/thumbs/sp_pet_scratch.jpg",
+    "referenceImageUrls": [],
+    "tags": [
+      "防猫抓耐磨",
+      "养宠卖点",
+      "高密面料",
+      "Amazon附图",
+      "高转化细节"
+    ],
+    "author": "卖家互助团独立站视觉库",
+    "imageSize": "1:1"
+  }
+]

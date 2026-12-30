@@ -1,0 +1,8 @@
+{
+  "port": 8788,
+  "bindHost": "127.0.0.1",
+  "apiToken": "amzssa-flow-local",
+  "flowMcpUrl": "http://127.0.0.1:8787",
+  "dataDir": "./data/flow-bridge",
+  "maxCreditsPerJob": 120
+}
