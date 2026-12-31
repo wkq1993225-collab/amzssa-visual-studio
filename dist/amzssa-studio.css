@@ -6077,3 +6077,249 @@ main div.bg-card div[class*="min-h-"][class*="border"] {
   background: transparent !important;
   box-shadow: none !important;
 }
+
+/* ============================================================================
+ * v1.2.0 网页可视化「AI 模型与 API 密钥一键配置」弹窗与顶部醒目入口
+ * 严格遵循去 AI 味门禁：>=12px 字号、同心圆角、零 transition:all、零彩色光晕
+ * ============================================================================ */
+#amzssa-btn-model-cfg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--amzssa-border-strong);
+  background: var(--amzssa-pill-bg);
+  color: var(--amzssa-ink-1);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#amzssa-btn-model-cfg .amzssa-ico,
+#amzssa-btn-model-cfg .amzssa-ico svg {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.amzssa-modal-title svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  color: var(--amzssa-accent);
+}
+
+#amzssa-btn-model-cfg:hover {
+  background: var(--amzssa-accent-soft);
+  border-color: var(--amzssa-accent-border);
+  color: var(--amzssa-accent-ink);
+  transform: translateY(-0.5px);
+}
+
+#amzssa-btn-model-cfg.needs-setup {
+  background: #9A3412;
+  border-color: #9A3412;
+  color: #FFFFFF;
+}
+
+#amzssa-btn-model-cfg.needs-setup .amzssa-ico {
+  color: #FFFFFF;
+}
+
+#amzssa-btn-model-cfg.needs-setup:hover {
+  background: #7C2D12;
+  border-color: #7C2D12;
+  color: #FFFFFF;
+}
+
+.amzssa-mcfg-lead {
+  margin: 0 0 14px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--amzssa-bg-subtle);
+  color: var(--amzssa-ink-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.amzssa-mcfg-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: var(--amzssa-bg-subtle);
+}
+
+@media (max-width: 720px) {
+  .amzssa-mcfg-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.amzssa-mcfg-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--amzssa-ink-2);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.amzssa-mcfg-preset:hover {
+  background: var(--amzssa-pill-hover-bg);
+  color: var(--amzssa-ink-1);
+}
+
+.amzssa-mcfg-preset.is-active {
+  background: var(--amzssa-bg-surface);
+  border-color: var(--amzssa-accent-border);
+  color: var(--amzssa-ink-1);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+.amzssa-mcfg-preset-t {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amzssa-ink-1);
+}
+
+.amzssa-mcfg-preset.is-active .amzssa-mcfg-preset-t {
+  color: var(--amzssa-accent-ink);
+}
+
+.amzssa-mcfg-preset-s {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--amzssa-ink-3);
+}
+
+.amzssa-mcfg-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+
+.amzssa-mcfg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .amzssa-mcfg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.amzssa-mcfg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.amzssa-mcfg-field.full {
+  grid-column: 1 / -1;
+}
+
+.amzssa-mcfg-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--amzssa-ink-1);
+}
+
+.amzssa-mcfg-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amzssa-text-emerald);
+  font-variant-numeric: tabular-nums;
+}
+
+.amzssa-mcfg-hint {
+  font-size: 12px;
+  color: var(--amzssa-ink-3);
+  line-height: 1.5;
+}
+
+.amzssa-mcfg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--amzssa-ink-1);
+  cursor: pointer;
+}
+
+.amzssa-mcfg-test-res {
+  display: none;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+
+.amzssa-mcfg-test-res.is-ok {
+  display: block;
+  background: var(--amzssa-craft-soft);
+  color: var(--amzssa-craft-ink);
+}
+
+.amzssa-mcfg-test-res.is-err {
+  display: block;
+  background: rgba(185, 28, 28, 0.10);
+  color: var(--amzssa-text-danger);
+}
+
+.amzssa-mcfg-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--amzssa-border);
+}
+
+.amzssa-mcfg-foot-r {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.amzssa-mcfg-btn-save {
+  padding: 10px 18px !important;
+  background: var(--amzssa-craft) !important;
+  border-color: var(--amzssa-craft) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+.amzssa-mcfg-btn-save:hover {
+  background: var(--amzssa-craft-hover) !important;
+  border-color: var(--amzssa-craft-hover) !important;
+}

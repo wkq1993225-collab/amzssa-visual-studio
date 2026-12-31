@@ -56,6 +56,7 @@
     checkTick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
     slidersPod: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>',
     wandSpark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h.01"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></svg>',
+    keySettings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>',
     lockShield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/></svg>',
     folderLibrary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>',
     volOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>',
@@ -14850,6 +14851,445 @@
 
   window.__AMZSSA_OPEN_FLOW_QUEUE__ = openFlowQueueModal;
 
+  var amzssaModelCfgAutoOpened = false;
+
+  async function openModelConfigModal(opts) {
+    opts = opts || {};
+    function escHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    var old = document.getElementById("amzssa-active-modal");
+    if (old) old.remove();
+    closeAllPods();
+    if (typeof closeActiveCustomSelect === "function") closeActiveCustomSelect();
+
+    var storedPin = sessionStorage.getItem("amzssa-model-cfg-pin") || "";
+    var hdrs = { "Content-Type": "application/json" };
+    if (storedPin) hdrs["X-AMZSSA-Admin-Pin"] = storedPin;
+
+    var cfgData = null;
+    var needsPin = false;
+    try {
+      var r0 = await apiFetch("/api/amzssa/model-config", { method: "GET", headers: hdrs });
+      var j0 = await r0.json();
+      if (r0.status === 403 && j0 && j0.needsAdminPin) {
+        needsPin = true;
+      } else if (r0.ok && j0 && j0.ok) {
+        cfgData = j0;
+      }
+    } catch {}
+
+    var bd = document.createElement("div");
+    bd.className = "amzssa-modal-backdrop";
+    bd.id = "amzssa-active-modal";
+
+    function closeModal() {
+      if (typeof closeActiveCustomSelect === "function") closeActiveCustomSelect();
+      bd.remove();
+    }
+
+    if (needsPin) {
+      bd.innerHTML =
+        '<div class="amzssa-modal-card" style="max-width:460px;">' +
+        '  <div class="amzssa-modal-header">' +
+        '    <div class="amzssa-modal-title">' + AMZSSA_ICONS.lockShield + "<span>局域网管理员身份校验</span></div>" +
+        '    <button type="button" class="amzssa-close-btn" id="amzssa-mcfg-x" aria-label="关闭">×</button>' +
+        "  </div>" +
+        '  <div class="amzssa-mcfg-lead">您当前正在通过局域网访问主机工作台。为防止团队成员误改主机 API 密钥，请输入主机 .env 中的管理员口令（ADMIN_PIN，默认 amzssa-admin）。</div>' +
+        '  <div class="amzssa-mcfg-field">' +
+        '    <label class="amzssa-mcfg-lbl" for="amzssa-mcfg-pin-in">管理员口令</label>' +
+        '    <input id="amzssa-mcfg-pin-in" type="password" class="amzssa-input" placeholder="输入 ADMIN_PIN..." autocomplete="off" />' +
+        "  </div>" +
+        '  <div id="amzssa-mcfg-pin-err" class="amzssa-mcfg-test-res"></div>' +
+        '  <div class="amzssa-mcfg-foot">' +
+        '    <button type="button" class="amzssa-action-btn" id="amzssa-mcfg-cancel">取消</button>' +
+        '    <button type="button" class="amzssa-action-btn amzssa-mcfg-btn-save" id="amzssa-mcfg-pin-go">验证并打开模型配置</button>' +
+        "  </div>" +
+        "</div>";
+      document.body.appendChild(bd);
+      bd.querySelector("#amzssa-mcfg-x").onclick = closeModal;
+      bd.querySelector("#amzssa-mcfg-cancel").onclick = closeModal;
+      bd.addEventListener("click", function (ev) { if (ev.target === bd) closeModal(); });
+      bd.querySelector("#amzssa-mcfg-pin-go").onclick = async function () {
+        var pv = (bd.querySelector("#amzssa-mcfg-pin-in").value || "").trim();
+        var errEl = bd.querySelector("#amzssa-mcfg-pin-err");
+        if (!pv) {
+          errEl.className = "amzssa-mcfg-test-res is-err";
+          errEl.textContent = "请输入管理员口令";
+          return;
+        }
+        var vr = await apiFetch("/api/amzssa/verify-admin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: pv }),
+        });
+        if (vr.ok) {
+          sessionStorage.setItem("amzssa-model-cfg-pin", pv);
+          closeModal();
+          openModelConfigModal(opts);
+        } else {
+          errEl.className = "amzssa-mcfg-test-res is-err";
+          errEl.textContent = "口令错误，请核对主机 .env 中的 ADMIN_PIN";
+        }
+      };
+      return;
+    }
+
+    var state = cfgData || {
+      preset: "relay",
+      geminiBase: "https://generativelanguage.googleapis.com",
+      imageBase: "https://generativelanguage.googleapis.com",
+      imageProtocol: "auto",
+      imageModel: "gemini-3-pro-image-preview",
+      openaiBase: "https://api.openai.com/v1",
+      textModel: "gpt-4.1",
+      geminiModel: "gemini-2.5-pro",
+      httpProxy: "",
+      bindHost: "127.0.0.1",
+      hasGeminiKey: false,
+      hasOpenaiKey: false,
+      hasImageKey: false,
+      geminiKeyMasked: "",
+      openaiKeyMasked: "",
+      imageKeyMasked: "",
+      imageReady: false,
+      brainReady: false,
+    };
+
+    var curPreset = state.preset || "relay";
+    var IMG_MODELS = [
+      { v: "gemini-3-pro-image-preview", lb: "gemini-3-pro-image-preview（推荐 · 2K 高画质精修）" },
+      { v: "gemini-3.1-flash-image-preview", lb: "gemini-3.1-flash-image-preview（1K 极速出图）" },
+      { v: "gemini-2.5-flash-image-preview", lb: "gemini-2.5-flash-image-preview（经典稳定版）" },
+      { v: "gpt-image-1", lb: "gpt-image-1（OpenAI 官方 / OpenAI 图像协议）" },
+      { v: "dall-e-3", lb: "dall-e-3（OpenAI DALL-E 3）" },
+      { v: "__custom__", lb: "自定义填写其他模型 ID..." },
+    ];
+    var TXT_MODELS = [
+      { v: "gpt-4.1", lb: "gpt-4.1（推荐 · 竞品反推与脚本拆解）" },
+      { v: "gpt-4o", lb: "gpt-4o（多模态识图通用）" },
+      { v: "gpt-5.4-mini", lb: "gpt-5.4-mini（高性价比快速推理）" },
+      { v: "gemini-2.5-pro", lb: "gemini-2.5-pro（Gemini 多模态长上下文）" },
+      { v: "deepseek-chat", lb: "deepseek-chat（DeepSeek 文本模型）" },
+      { v: "__custom__", lb: "自定义填写其他模型 ID..." },
+    ];
+
+    function buildModelSelectOptions(list, curVal) {
+      var found = list.some(function (x) { return x.v === curVal; });
+      return list.map(function (x) {
+        var sel = (found ? x.v === curVal : x.v === "__custom__") ? " selected" : "";
+        return '<option value="' + escHtml(x.v) + '"' + sel + ">" + escHtml(x.lb) + "</option>";
+      }).join("");
+    }
+
+    var savedRelayBase =
+      state.openaiBase && !/api\.openai\.com|googleapis\.com/i.test(state.openaiBase)
+        ? state.openaiBase.replace(/\/v1$/i, "")
+        : (state.geminiBase && !/googleapis\.com/i.test(state.geminiBase) ? state.geminiBase : "");
+    var anyMaskedKey = state.imageKeyMasked || state.geminiKeyMasked || state.openaiKeyMasked || "";
+
+    bd.innerHTML =
+      '<div class="amzssa-modal-card" style="max-width:740px;">' +
+      '  <div class="amzssa-modal-header">' +
+      '    <div class="amzssa-modal-title">' + AMZSSA_ICONS.keySettings + "<span>AI 模型与 API 密钥一键配置（免改配置文件 · 保存即生效）</span></div>" +
+      '    <button type="button" class="amzssa-close-btn" id="amzssa-mcfg-x" aria-label="关闭">×</button>' +
+      "  </div>" +
+      '  <div class="amzssa-mcfg-lead">' +
+      (opts.reasonText
+        ? "<b>" + escHtml(opts.reasonText) + "</b><br/>"
+        : "") +
+      "    直接选择您手头的接口类型，填入 API Key 点击<b>「保存并立即生效」</b>即可，系统会自动写入您电脑本地的 <code>.env</code> 文件，全程零记事本操作、绝不上传任何密钥。" +
+      "  </div>" +
+      '  <div class="amzssa-mcfg-presets" role="tablist" aria-label="选择 API 接入方式">' +
+      '    <button type="button" class="amzssa-mcfg-preset" data-mcfg-preset="relay"><span class="amzssa-mcfg-preset-t">国内中转站（推荐）</span><span class="amzssa-mcfg-preset-s">1 个网址 + 1 个 Key 免梯子全搞定</span></button>' +
+      '    <button type="button" class="amzssa-mcfg-preset" data-mcfg-preset="gemini_official"><span class="amzssa-mcfg-preset-t">Gemini 官方直连</span><span class="amzssa-mcfg-preset-s">1 个 AIzaSy Key 生图+反推全通</span></button>' +
+      '    <button type="button" class="amzssa-mcfg-preset" data-mcfg-preset="openai_official"><span class="amzssa-mcfg-preset-t">OpenAI 官方直连</span><span class="amzssa-mcfg-preset-s">1 个 sk-proj Key 跑 gpt-image-1</span></button>' +
+      '    <button type="button" class="amzssa-mcfg-preset" data-mcfg-preset="dual"><span class="amzssa-mcfg-preset-t">双渠道高级混搭</span><span class="amzssa-mcfg-preset-s">生图与文字大脑分别填不同接口</span></button>' +
+      "  </div>" +
+      '  <div id="amzssa-mcfg-body" class="amzssa-mcfg-section"></div>' +
+      '  <div id="amzssa-mcfg-test-res" class="amzssa-mcfg-test-res"></div>' +
+      '  <div class="amzssa-mcfg-foot">' +
+      '    <label class="amzssa-mcfg-check" title="开启并重启一次后，同办公室局域网同事可通过您的电脑 IP 直接共用工作台">' +
+      '      <input type="checkbox" id="amzssa-mcfg-lan"' + (state.bindHost === "0.0.0.0" ? " checked" : "") + ' />' +
+      "      <span>允许同办公室局域网同事共用（0.0.0.0）</span>" +
+      "    </label>" +
+      '    <div class="amzssa-mcfg-foot-r">' +
+      '      <button type="button" class="amzssa-action-btn" id="amzssa-mcfg-test">测试接口连通性</button>' +
+      '      <button type="button" class="amzssa-action-btn amzssa-mcfg-btn-save" id="amzssa-mcfg-save">保存并立即生效</button>' +
+      "    </div>" +
+      "  </div>" +
+      "</div>";
+
+    document.body.appendChild(bd);
+    var bodyEl = bd.querySelector("#amzssa-mcfg-body");
+    var testResEl = bd.querySelector("#amzssa-mcfg-test-res");
+
+    function bindCustomModelToggle(selId, custId) {
+      var sel = bodyEl.querySelector("#" + selId);
+      var cust = bodyEl.querySelector("#" + custId);
+      if (!sel || !cust) return;
+      function syncVis() {
+        cust.style.display = sel.value === "__custom__" ? "block" : "none";
+      }
+      sel.addEventListener("change", syncVis);
+      syncVis();
+    }
+
+    function renderPresetFields() {
+      bd.querySelectorAll("[data-mcfg-preset]").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-mcfg-preset") === curPreset);
+      });
+      testResEl.className = "amzssa-mcfg-test-res";
+      testResEl.textContent = "";
+
+      var imgModelVal = state.imageModel || (curPreset === "openai_official" ? "gpt-image-1" : "gemini-3-pro-image-preview");
+      if (curPreset === "openai_official" && /^gemini/i.test(imgModelVal)) imgModelVal = "gpt-image-1";
+      if (curPreset === "gemini_official" && !/^gemini|imagen/i.test(imgModelVal)) imgModelVal = "gemini-3-pro-image-preview";
+      var txtModelVal = state.textModel || "gpt-4.1";
+      var isCustomImg = !IMG_MODELS.some(function (x) { return x.v === imgModelVal; });
+      var isCustomTxt = !TXT_MODELS.some(function (x) { return x.v === txtModelVal; });
+
+      if (curPreset === "relay") {
+        bodyEl.innerHTML =
+          '<div class="amzssa-mcfg-grid">' +
+          '  <div class="amzssa-mcfg-field full">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-relay-base"><span>中转站接口网址（Base URL）</span></label>' +
+          '    <input id="mcfg-relay-base" class="amzssa-input" value="' + escHtml(savedRelayBase) + '" placeholder="例如：https://api.your-relay.com（无需填具体模型路径）" />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field full">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-relay-key"><span>中转站 API Key</span>' +
+          (anyMaskedKey ? '<span class="amzssa-mcfg-tag">已保存：' + escHtml(anyMaskedKey) + "（留空保持不变）</span>" : "") +
+          "</label>" +
+          '    <input id="mcfg-relay-key" type="password" class="amzssa-input" placeholder="' + (anyMaskedKey ? "已配置密钥，如需更换请粘贴新 Key..." : "粘贴您的 sk-... 密钥") + '" autocomplete="off" />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-img-model"><span>主力生图模型</span></label>' +
+          '    <select id="mcfg-img-model" class="amzssa-input">' + buildModelSelectOptions(IMG_MODELS, imgModelVal) + "</select>" +
+          '    <input id="mcfg-img-model-custom" class="amzssa-input" style="margin-top:6px;display:none;" value="' + escHtml(isCustomImg ? imgModelVal : "") + '" placeholder="输入中转站提供的生图模型名称..." />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-txt-model"><span>竞品图反推 / 文字大脑模型</span></label>' +
+          '    <select id="mcfg-txt-model" class="amzssa-input">' + buildModelSelectOptions(TXT_MODELS, txtModelVal) + "</select>" +
+          '    <input id="mcfg-txt-model-custom" class="amzssa-input" style="margin-top:6px;display:none;" value="' + escHtml(isCustomTxt ? txtModelVal : "") + '" placeholder="输入文字/多模态模型名称..." />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field full">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-proxy"><span>本地代理地址（国内中转站通常留空）</span></label>' +
+          '    <input id="mcfg-proxy" class="amzssa-input" value="' + escHtml(state.httpProxy || "") + '" placeholder="国内直连中转站请留空；若需代理填 http://127.0.0.1:7890" />' +
+          "  </div>" +
+          "</div>";
+        bindCustomModelToggle("mcfg-img-model", "mcfg-img-model-custom");
+        bindCustomModelToggle("mcfg-txt-model", "mcfg-txt-model-custom");
+      } else if (curPreset === "gemini_official") {
+        bodyEl.innerHTML =
+          '<div class="amzssa-mcfg-grid">' +
+          '  <div class="amzssa-mcfg-field full">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-gem-key"><span>Google Gemini 官方 API Key</span>' +
+          (state.geminiKeyMasked ? '<span class="amzssa-mcfg-tag">已保存：' + escHtml(state.geminiKeyMasked) + "（留空保持不变）</span>" : "") +
+          "</label>" +
+          '    <input id="mcfg-gem-key" type="password" class="amzssa-input" placeholder="' + (state.geminiKeyMasked ? "已配置密钥，如需更换请粘贴新 Key..." : "粘贴 AIzaSy... 官方密钥（从 aistudio.google.com 获取）") + '" autocomplete="off" />' +
+          '    <span class="amzssa-mcfg-hint">1 个 Gemini Key 即可同时驱动 2K 生图与竞品图反推大脑，无需再配 OpenAI Key。</span>' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-img-model"><span>Gemini 生图模型</span></label>' +
+          '    <select id="mcfg-img-model" class="amzssa-input">' + buildModelSelectOptions(IMG_MODELS, imgModelVal) + "</select>" +
+          '    <input id="mcfg-img-model-custom" class="amzssa-input" style="margin-top:6px;display:none;" value="' + escHtml(isCustomImg ? imgModelVal : "") + '" placeholder="输入自定义 Gemini 生图模型 ID..." />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-proxy"><span>本地代理地址（国内直连必填）</span></label>' +
+          '    <input id="mcfg-proxy" class="amzssa-input" value="' + escHtml(state.httpProxy || "") + '" placeholder="例如：http://127.0.0.1:7890（海外电脑留空）" />' +
+          "  </div>" +
+          "</div>";
+        bindCustomModelToggle("mcfg-img-model", "mcfg-img-model-custom");
+      } else if (curPreset === "openai_official") {
+        bodyEl.innerHTML =
+          '<div class="amzssa-mcfg-grid">' +
+          '  <div class="amzssa-mcfg-field full">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-oai-key"><span>OpenAI 官方 API Key</span>' +
+          (state.openaiKeyMasked ? '<span class="amzssa-mcfg-tag">已保存：' + escHtml(state.openaiKeyMasked) + "（留空保持不变）</span>" : "") +
+          "</label>" +
+          '    <input id="mcfg-oai-key" type="password" class="amzssa-input" placeholder="' + (state.openaiKeyMasked ? "已配置密钥，如需更换请粘贴新 Key..." : "粘贴您的 sk-proj-... 官方密钥") + '" autocomplete="off" />' +
+          '    <span class="amzssa-mcfg-hint">后台自动将生图请求桥接至 OpenAI 图像接口（gpt-image-1 / dall-e-3），1 个 OpenAI Key 即可生图 + 反推！</span>' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-img-model"><span>OpenAI 生图模型</span></label>' +
+          '    <select id="mcfg-img-model" class="amzssa-input">' + buildModelSelectOptions(IMG_MODELS, imgModelVal) + "</select>" +
+          '    <input id="mcfg-img-model-custom" class="amzssa-input" style="margin-top:6px;display:none;" value="' + escHtml(isCustomImg ? imgModelVal : "") + '" placeholder="输入 OpenAI 生图模型 ID..." />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-txt-model"><span>文字反推模型</span></label>' +
+          '    <select id="mcfg-txt-model" class="amzssa-input">' + buildModelSelectOptions(TXT_MODELS, txtModelVal) + "</select>" +
+          '    <input id="mcfg-txt-model-custom" class="amzssa-input" style="margin-top:6px;display:none;" value="' + escHtml(isCustomTxt ? txtModelVal : "") + '" placeholder="输入文字模型 ID，如 gpt-5.4-mini..." />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field full">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-proxy"><span>本地代理地址（国内直连必填）</span></label>' +
+          '    <input id="mcfg-proxy" class="amzssa-input" value="' + escHtml(state.httpProxy || "") + '" placeholder="例如：http://127.0.0.1:7890（海外电脑留空）" />' +
+          "  </div>" +
+          "</div>";
+        bindCustomModelToggle("mcfg-img-model", "mcfg-img-model-custom");
+        bindCustomModelToggle("mcfg-txt-model", "mcfg-txt-model-custom");
+      } else {
+        bodyEl.innerHTML =
+          '<div class="amzssa-mcfg-grid">' +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-img-base"><span>生图接口网址（IMAGE_BASE_URL）</span></label>' +
+          '    <input id="mcfg-img-base" class="amzssa-input" value="' + escHtml(state.imageBase || state.geminiBase || "https://generativelanguage.googleapis.com") + '" />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-img-key"><span>生图 API Key</span>' +
+          (state.imageKeyMasked ? '<span class="amzssa-mcfg-tag">' + escHtml(state.imageKeyMasked) + "</span>" : "") +
+          "</label>" +
+          '    <input id="mcfg-img-key" type="password" class="amzssa-input" placeholder="' + (state.imageKeyMasked ? "留空保持原密钥..." : "粘贴生图 API Key") + '" autocomplete="off" />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-img-proto"><span>生图接口协议</span></label>' +
+          '    <select id="mcfg-img-proto" class="amzssa-input">' +
+          '      <option value="auto"' + (state.imageProtocol === "auto" ? " selected" : "") + ">自动识别（推荐）</option>" +
+          '      <option value="gemini"' + (state.imageProtocol === "gemini" ? " selected" : "") + ">Gemini 原生协议 (/v1beta/models)</option>" +
+          '      <option value="openai"' + (state.imageProtocol === "openai" ? " selected" : "") + ">OpenAI 图像协议 (/v1/images/generations)</option>" +
+          "    </select>" +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-img-model"><span>生图模型名称</span></label>' +
+          '    <select id="mcfg-img-model" class="amzssa-input">' + buildModelSelectOptions(IMG_MODELS, imgModelVal) + "</select>" +
+          '    <input id="mcfg-img-model-custom" class="amzssa-input" style="margin-top:6px;display:none;" value="' + escHtml(isCustomImg ? imgModelVal : "") + '" placeholder="自定义模型 ID..." />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-oai-base"><span>文字大脑网址（OPENAI_BASE_URL）</span></label>' +
+          '    <input id="mcfg-oai-base" class="amzssa-input" value="' + escHtml(state.openaiBase || "https://api.openai.com/v1") + '" />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-oai-key"><span>文字大脑 API Key</span>' +
+          (state.openaiKeyMasked ? '<span class="amzssa-mcfg-tag">' + escHtml(state.openaiKeyMasked) + "</span>" : "") +
+          "</label>" +
+          '    <input id="mcfg-oai-key" type="password" class="amzssa-input" placeholder="' + (state.openaiKeyMasked ? "留空保持原密钥..." : "粘贴 OpenAI / DeepSeek / 中转 Key") + '" autocomplete="off" />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-txt-model"><span>文字大脑模型</span></label>' +
+          '    <select id="mcfg-txt-model" class="amzssa-input">' + buildModelSelectOptions(TXT_MODELS, txtModelVal) + "</select>" +
+          '    <input id="mcfg-txt-model-custom" class="amzssa-input" style="margin-top:6px;display:none;" value="' + escHtml(isCustomTxt ? txtModelVal : "") + '" placeholder="自定义文字模型 ID..." />' +
+          "  </div>" +
+          '  <div class="amzssa-mcfg-field">' +
+          '    <label class="amzssa-mcfg-lbl" for="mcfg-proxy"><span>本地代理地址（选填）</span></label>' +
+          '    <input id="mcfg-proxy" class="amzssa-input" value="' + escHtml(state.httpProxy || "") + '" placeholder="如 http://127.0.0.1:7890" />' +
+          "  </div>" +
+          "</div>";
+        bindCustomModelToggle("mcfg-img-model", "mcfg-img-model-custom");
+        bindCustomModelToggle("mcfg-txt-model", "mcfg-txt-model-custom");
+      }
+      if (typeof enhanceModalSelects === "function") enhanceModalSelects(bd);
+    }
+
+    function collectFormPayload() {
+      function readSelectOrCustom(selId, custId, fallback) {
+        var sel = bodyEl.querySelector("#" + selId);
+        if (!sel) return fallback;
+        if (sel.value === "__custom__") {
+          var c = bodyEl.querySelector("#" + custId);
+          return ((c && c.value) || "").trim() || fallback;
+        }
+        return sel.value || fallback;
+      }
+      var p = {
+        preset: curPreset,
+        httpProxy: ((bodyEl.querySelector("#mcfg-proxy") && bodyEl.querySelector("#mcfg-proxy").value) || "").trim(),
+        lanShare: Boolean(bd.querySelector("#amzssa-mcfg-lan") && bd.querySelector("#amzssa-mcfg-lan").checked),
+        imageModel: readSelectOrCustom("mcfg-img-model", "mcfg-img-model-custom", curPreset === "openai_official" ? "gpt-image-1" : "gemini-3-pro-image-preview"),
+        textModel: readSelectOrCustom("mcfg-txt-model", "mcfg-txt-model-custom", "gpt-4.1"),
+      };
+      if (curPreset === "relay") {
+        p.relayBase = ((bodyEl.querySelector("#mcfg-relay-base") && bodyEl.querySelector("#mcfg-relay-base").value) || "").trim();
+        p.relayKey = ((bodyEl.querySelector("#mcfg-relay-key") && bodyEl.querySelector("#mcfg-relay-key").value) || "").trim();
+      } else if (curPreset === "gemini_official") {
+        p.geminiKey = ((bodyEl.querySelector("#mcfg-gem-key") && bodyEl.querySelector("#mcfg-gem-key").value) || "").trim();
+      } else if (curPreset === "openai_official") {
+        p.openaiKey = ((bodyEl.querySelector("#mcfg-oai-key") && bodyEl.querySelector("#mcfg-oai-key").value) || "").trim();
+      } else {
+        p.imageBase = ((bodyEl.querySelector("#mcfg-img-base") && bodyEl.querySelector("#mcfg-img-base").value) || "").trim();
+        p.imageKey = ((bodyEl.querySelector("#mcfg-img-key") && bodyEl.querySelector("#mcfg-img-key").value) || "").trim();
+        p.imageProtocol = ((bodyEl.querySelector("#mcfg-img-proto") && bodyEl.querySelector("#mcfg-img-proto").value) || "auto").trim();
+        p.openaiBase = ((bodyEl.querySelector("#mcfg-oai-base") && bodyEl.querySelector("#mcfg-oai-base").value) || "").trim();
+        p.openaiKey = ((bodyEl.querySelector("#mcfg-oai-key") && bodyEl.querySelector("#mcfg-oai-key").value) || "").trim();
+      }
+      return p;
+    }
+
+    bd.querySelectorAll("[data-mcfg-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        curPreset = btn.getAttribute("data-mcfg-preset");
+        renderPresetFields();
+      });
+    });
+
+    bd.querySelector("#amzssa-mcfg-x").onclick = closeModal;
+    bd.addEventListener("click", function (ev) { if (ev.target === bd) closeModal(); });
+
+    bd.querySelector("#amzssa-mcfg-test").onclick = async function () {
+      var btn = bd.querySelector("#amzssa-mcfg-test");
+      btn.disabled = true;
+      btn.textContent = "正在检测接口连通性...";
+      testResEl.className = "amzssa-mcfg-test-res is-ok";
+      testResEl.textContent = "正在向目标接口发送连通性测试，请稍候（最多 10 秒）...";
+      try {
+        var r = await apiFetch("/api/amzssa/model-config/test", {
+          method: "POST",
+          headers: hdrs,
+          body: JSON.stringify(collectFormPayload()),
+        });
+        var d = await r.json();
+        testResEl.className = "amzssa-mcfg-test-res " + (d && d.ok ? "is-ok" : "is-err");
+        testResEl.textContent = (d && (d.message || d.error)) || ("HTTP " + r.status);
+      } catch (e) {
+        testResEl.className = "amzssa-mcfg-test-res is-err";
+        testResEl.textContent = "测试请求失败：" + String(e && e.message ? e.message : e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "测试接口连通性";
+      }
+    };
+
+    bd.querySelector("#amzssa-mcfg-save").onclick = async function () {
+      var btn = bd.querySelector("#amzssa-mcfg-save");
+      btn.disabled = true;
+      btn.textContent = "正在写入 .env...";
+      try {
+        var r = await apiFetch("/api/amzssa/model-config", {
+          method: "POST",
+          headers: hdrs,
+          body: JSON.stringify(collectFormPayload()),
+        });
+        var d = await r.json();
+        if (!r.ok || !d.ok) {
+          testResEl.className = "amzssa-mcfg-test-res is-err";
+          testResEl.textContent = (d && d.error) || ("保存失败 HTTP " + r.status);
+          return;
+        }
+        await refreshStatus();
+        closeModal();
+        showToast(
+          d.needsRestartForBindHost
+            ? "模型与密钥已保存并热生效！局域网共用开关将在下次重新双击启动后生效。"
+            : "模型与密钥已保存并立即生效，现在可以直接生图啦！",
+          4800
+        );
+      } catch (e) {
+        testResEl.className = "amzssa-mcfg-test-res is-err";
+        testResEl.textContent = "保存失败：" + String(e && e.message ? e.message : e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "保存并立即生效";
+      }
+    };
+
+    renderPresetFields();
+  }
+
+  window.__AMZSSA_OPEN_MODEL_CONFIG__ = openModelConfigModal;
+
+
   // =========================================================================
   // 5. v5.24 分层毛玻璃下拉指令舱（Command Pods）+ 自定义下拉选择器 + Ctrl+K + 首屏交互展台
   // =========================================================================
@@ -14909,6 +15349,14 @@
       "  </button>" +
       '  <div class="amzssa-pod-menu" style="min-width:310px;">' +
       '    <div class="amzssa-menu-hdr"><span>AMZSSA 实时三引擎路由</span><span>LAN :3000</span></div>' +
+      '    <button type="button" class="amzssa-menu-item" id="amzssa-btn-model-cfg-menu">' +
+      '      <span class="amzssa-menu-icon-well">' + AMZSSA_ICONS.keySettings + "</span>" +
+      '      <span class="amzssa-menu-copy">' +
+      '        <span class="amzssa-menu-title">AI 模型与 API 密钥一键配置</span>' +
+      '        <span class="amzssa-menu-desc">网页内可视化选模型、粘贴 Key、一键测速（免改 .env）</span>' +
+      "      </span>" +
+      '      <span class="amzssa-menu-kbd">Alt+9</span>' +
+      "    </button>" +
       '    <div class="amzssa-telemetry-row" id="amzssa-brain-pill"><span><b>视觉大脑</b> · GPT / LLM + Gemini</span><span class="amzssa-telemetry-tag" id="amzssa-tel-brain-tag">检测中</span></div>' +
       '    <div class="amzssa-telemetry-row"><span><b>4K 生图池</b> · Flow 0积分 / AMZSSA 容灾</span><span class="amzssa-telemetry-tag">自动分流</span></div>' +
       '    <button type="button" class="amzssa-menu-item" id="amzssa-flow-pill">' +
@@ -14927,6 +15375,10 @@
       '  <button type="button" class="amzssa-qual-opt amzssa-tabular active" data-amzssa-quality="fast" aria-pressed="true" title="极速试稿模式：1K 约 12 秒快出图看构图">极速 1K</button>' +
       '  <button type="button" class="amzssa-qual-opt is-pro amzssa-tabular" data-amzssa-quality="pro" aria-pressed="false" title="商业精修模式：2K (2048px) Pro 模型优先 + 高写实软装/毛绒地毯/真光影（约 26 秒）">精修 2K</button>' +
       "</div>" +
+      '<button type="button" id="amzssa-btn-model-cfg" title="可视化配置您的 AI 生图与反推模型 API Key（免改配置文件 · Alt+9）">' +
+      '  <span class="amzssa-ico">' + AMZSSA_ICONS.keySettings + "</span>" +
+      '  <span id="amzssa-btn-model-cfg-lbl">模型配置</span>' +
+      "</button>" +
       '<span class="amzssa-dock-sep" id="amzssa-sep-canvas"></span>' +
       // 舱 2（仅画布编辑页显示）：一键出全套 L1 主按钮 + 画布增效下拉子菜单
       '<div class="amzssa-dock-group" id="amzssa-grp-canvas">' +
@@ -15246,6 +15698,8 @@
       });
     });
     dock.querySelector("#amzssa-btn-cmdk").addEventListener("click", openCommandPalette);
+    dock.querySelector("#amzssa-btn-model-cfg").addEventListener("click", function () { openModelConfigModal(); });
+    dock.querySelector("#amzssa-btn-model-cfg-menu").addEventListener("click", function () { openModelConfigModal(); });
     dock.querySelector("#amzssa-flow-pill").addEventListener("click", openFlowQueueModal);
     dock.querySelector("#amzssa-btn-open-flow-menu").addEventListener("click", openFlowQueueModal);
     dock.querySelector("#amzssa-btn-runall").addEventListener("click", triggerRunAllOutputs);
@@ -15405,6 +15859,7 @@
     var host = window.location && window.location.hostname ? window.location.hostname : "127.0.0.1";
     var lanHost = host === "localhost" || host === "127.0.0.1" ? "127.0.0.1" : host;
     return [
+      { group: "AI 图像与视频工坊", icon: "keySettings", title: "AI 模型与 API 密钥一键配置（免改 .env）", desc: "在网页弹窗中选择中转站 / Gemini / OpenAI 官方并测试连通性", kbd: "Alt+9", kw: "模型 密钥 key api 配置 设置 env 中转站 gemini openai", run: function () { openModelConfigModal(); } },
       { group: "AI 图像与视频工坊", icon: "folderLibrary", title: "SKU 原片母库（摄影师建档 · 一键调取原图与尺寸）", desc: "导入 Excel 尺寸表、批量拖入工厂实拍文件夹，全工作台一键调用", kbd: "Alt+8", kw: "sku 母库 建档 摄影师 原片 入档 excel 文件夹", run: function () { openSkuMasterModal(); } },
       { group: "AI 图像与视频工坊", icon: "lockShield", title: "锁原图面料 · 2K 高写实换景工坊", desc: "100% 锁死实拍沙发面料与形状，2K 商业精修换写实客厅与真实阴影", kbd: "Alt+0", kw: "锁面料 锁像素 2k 换景 不变面料 seedream pixel lock", run: function () { openPixelLockSceneModal(""); } },
       { group: "AI 图像与视频工坊", icon: "sparklesClean", title: "洗工厂母图（纯净白底）", desc: "工厂实拍免抠图一键出 Amazon 纯白底主图", kbd: "Alt+1", kw: "洗母图 白底 主图 cleanse", run: openFactoryCleanseModal },
@@ -15455,7 +15910,7 @@
       '  <div class="amzssa-cmdk-list" id="amzssa-cmdk-list"></div>' +
       '  <div class="amzssa-cmdk-footer">' +
       "    <span>↑↓ 选择 · Enter 立即执行 · Alt+0~8 快捷直开</span>" +
-      "    <span>AMZSSA Visual Studio v1.1.0</span>" +
+      "    <span>AMZSSA Visual Studio v1.2.0</span>" +
       "  </div>" +
       "</div>";
     document.body.appendChild(bd);
@@ -15728,6 +16183,7 @@
         else if (ev.key === "6") { ev.preventDefault(); openDimensionLockModal(); }
         else if (ev.key === "7") { ev.preventDefault(); openFlowQueueModal(); }
         else if (ev.key === "8") { ev.preventDefault(); openSkuMasterModal(); }
+        else if (ev.key === "9") { ev.preventDefault(); openModelConfigModal(); }
       }
     });
   }
@@ -15742,19 +16198,43 @@
         updateSkuDockBadge(st.skuMasterCount);
       }
 
+      var imgReady = typeof st.imageReady === "boolean" ? st.imageReady : Boolean(st.amzssaReady);
       var brainDot = document.getElementById("amzssa-brain-dot");
       var brainText = document.getElementById("amzssa-brain-text");
       var brainTag = document.getElementById("amzssa-tel-brain-tag");
       if (brainDot && brainText) {
-        if (st.brainReady) {
+        if (imgReady && st.brainReady) {
           brainDot.className = "amzssa-dot amzssa-dot-ok";
-          brainText.textContent = st.geminiDedicatedReady ? "GPT / LLM·Gem" : "GPT / LLM";
-          if (brainTag) brainTag.textContent = st.geminiDedicatedReady ? "双引擎在线" : "主引擎在线";
+          brainText.textContent = "模型已就绪";
+          if (brainTag) brainTag.textContent = st.imageModel ? ("生图 " + st.imageModel) : "双引擎在线";
+        } else if (imgReady || st.brainReady) {
+          brainDot.className = "amzssa-dot amzssa-dot-busy";
+          brainText.textContent = imgReady ? "生图就绪" : "缺生图Key";
+          if (brainTag) brainTag.textContent = imgReady ? "生图已配" : "未配生图Key";
         } else {
           brainDot.className = "amzssa-dot amzssa-dot-off";
           brainText.textContent = "未配Key";
-          if (brainTag) brainTag.textContent = "未配置";
+          if (brainTag) brainTag.textContent = "点上方按钮配置";
         }
+      }
+
+      var cfgBtn = document.getElementById("amzssa-btn-model-cfg");
+      var cfgLbl = document.getElementById("amzssa-btn-model-cfg-lbl");
+      if (cfgBtn && cfgLbl) {
+        cfgBtn.classList.toggle("needs-setup", !imgReady);
+        cfgLbl.textContent = imgReady ? "模型配置" : "未绑模型 · 点此配置";
+      }
+
+      if (!imgReady && !amzssaModelCfgAutoOpened && !sessionStorage.getItem("amzssa-mcfg-dismissed")) {
+        amzssaModelCfgAutoOpened = true;
+        sessionStorage.setItem("amzssa-mcfg-dismissed", "1");
+        setTimeout(function () {
+          if (!document.getElementById("amzssa-active-modal")) {
+            openModelConfigModal({
+              reasonText: "欢迎使用！检测到尚未绑定 AI 生图密钥，请先在下方选择渠道并粘贴 Key：",
+            });
+          }
+        }, 450);
       }
 
       var flowDot = document.getElementById("amzssa-flow-dot");
@@ -16010,9 +16490,16 @@
       enhanceModalSelects(activeModal);
     }
 
-    // Lock /config route unless admin unlocked
+    // On localhost /config, open the visual Model Config modal directly; keep PIN lock only for LAN guests
     var existingLock = document.getElementById("amzssa-config-lock");
-    if (path === "/config" && !isAdminUnlocked()) {
+    var isLocalHostPage = /^(?:127\.0\.0\.1|localhost|\[::1\])$/i.test((window.location && window.location.hostname) || "");
+    if (path === "/config" && isLocalHostPage) {
+      if (existingLock) existingLock.remove();
+      if (!document.getElementById("amzssa-active-modal")) {
+        window.history.replaceState({}, "", "/canvas");
+        openModelConfigModal();
+      }
+    } else if (path === "/config" && !isAdminUnlocked()) {
       if (!existingLock) {
         mountConfigLockOverlay();
       }
@@ -16085,6 +16572,14 @@
     if (/Failed to fetch|Network Error|ERR_CONNECTION_REFUSED/i.test(msg)) {
       return "连接主机网关出现网络波动（Network Error），请先点顶部「Flow视频」查看是否已在后台生成好 MP4；未生成请按 Ctrl+F5 后重试。";
     }
+    if (/status code 503|HTTP 503|\b503\b/i.test(msg) && lastStatusCache && !lastStatusCache.imageReady) {
+      setTimeout(function () {
+        if (!document.getElementById("amzssa-active-modal")) {
+          openModelConfigModal({ reasonText: "生图失败（503）：尚未绑定生图模型 API Key，请先在此填入密钥并保存：" });
+        }
+      }, 150);
+      return "尚未绑定生图模型 API Key（503），已为您自动打开【模型配置】窗口！";
+    }
     if (/status code 50[234]|HTTP 50[234]|\b50[234]\b/i.test(msg)) {
       return "上游生图网关短暂波动（502/503），系统已自动尝试重试并切备用通道，请稍等 5 秒再点一次重试即可。";
     }
@@ -16112,7 +16607,7 @@
         lastCapturedErrorText = txt.slice(0, 300);
       }
       if (el.dataset.amzssaTranslated) return;
-      if (/413|429|Failed to fetch|Network Error|ERR_CONNECTION_REFUSED|maxCreditsPerJob/i.test(txt)) {
+      if (/413|429|503|Failed to fetch|Network Error|ERR_CONNECTION_REFUSED|maxCreditsPerJob/i.test(txt)) {
         el.dataset.amzssaTranslated = "1";
         var span = el.querySelector("span:last-child");
         if (span) span.textContent = translateErrorMessage(txt);

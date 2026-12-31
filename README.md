@@ -36,27 +36,17 @@ git clone https://github.com/wkq1993225-collab/amzssa-visual-studio.git
 cd amzssa-visual-studio
 ```
 
-### 第 2 步：配置你的 API Key
-复制环境变量模板并填入你自己的 Gemini / OpenAI（或兼容中转站）API Key：
-```bash
-cp .env.example .env
-```
-编辑 `.env` 核心字段：
-```ini
-GEMINI_BASE_URL=https://generativelanguage.googleapis.com
-GEMINI_API_KEY=你的_Gemini_Key
-
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_API_KEY=你的_OpenAI_或兼容中转_Key
-TEXT_MODEL=gpt-4.1
-```
-
-### 第 3 步：一键启动（Node.js 18+，零 `npm install` 即可运行！）
+### 第 2 步：一键启动（Node.js 18+，零 `npm install` 即可运行！）
 - **Windows**：直接双击 `Start-AMZSSA-Studio.bat`，或命令行运行 `node server.js 3000`
 - **macOS / Linux**：运行 `bash start-amzssa-studio.sh`
 
-浏览器访问 **`http://127.0.0.1:3000/canvas`** 即可开始使用！  
-*(如需让公司局域网内其他同事免安装共用，在 `.env` 中设置 `CANVAS_BIND_HOST=0.0.0.0`，同事访问 `http://你的局域网IP:3000` 即可，全程零密钥泄露。)*
+浏览器自动打开 **`http://127.0.0.1:3000/canvas`**！
+
+### 第 3 步：网页内可视化一键绑定模型与 API Key（v1.2.0 新增 · 全程免开记事本！）
+首次打开网页会自动弹出 **「AI 模型与 API 密钥一键配置」** 窗口（也可随时点击顶部工具带 **「模型配置」** 按钮或按 `Alt+9` 打开）：
+- 支持 **4 种零门槛接入方式**：`国内中转站（1个网址+1个Key全搞定）`、`Gemini 官方直连`、`OpenAI 官方直连（自动桥接 gpt-image-1 / dall-e-3）`、`双渠道高级混搭`；
+- 下拉即可选主力生图模型与文字反推模型（也支持自定义模型 ID），内置 **「测试接口连通性」** 一键测速诊断，点击 **「保存并立即生效」** 后自动写入本地 `.env` 并 0 秒热生效，顶部红灯变绿灯即可直接生图！
+*(如需让办公室局域网同事免安装共用，只需在弹窗左下角勾选「允许同办公室局域网同事共用（0.0.0.0）」并重启一次，同事浏览器打开 `http://你的局域网IP:3000/canvas` 即可，全程零密钥泄露。)*
 
 ---
 

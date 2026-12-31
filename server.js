@@ -23,7 +23,7 @@ const root = path.resolve(__dirname, "dist");
 let port = Number(process.argv[2]) || 3000;
 const bindHost = process.env.CANVAS_BIND_HOST || "127.0.0.1";
 
-const STUDIO_VERSION = "amzssa-visual-studio-v1.1.0-oss";
+const STUDIO_VERSION = "amzssa-visual-studio-v1.2.0-oss";
 const FEEDBACK_BRIDGE_FILE = "";
 const DEFAULT_AGENTAPI_EXE = "";
 
@@ -144,7 +144,17 @@ function loadRuntimeConfig() {
     } catch {}
   }
 
-  const env = Object.assign({}, hotCache.envData, process.env);
+  function cleanConfiguredKey(raw) {
+    const v = String(raw || "").trim();
+    if (!v) return "";
+    if (/^your_[a-z0-9_]*_here$/i.test(v)) return "";
+    if (/^(?:sk-xxx+|AIzaSy-xxx+|replace[-_]?me|change[-_]?me|placeholder)$/i.test(v)) return "";
+    if (/填入|粘贴你的|在此填写/.test(v)) return "";
+    return v;
+  }
+
+  // .env overrides inherited shell placeholders; explicit non-empty process.env still respected if .env omits key
+  const env = Object.assign({}, process.env, hotCache.envData);
   const sec = hotCache.secretData || {};
 
   const relayBase = String(
@@ -152,7 +162,7 @@ function loadRuntimeConfig() {
   )
     .trim()
     .replace(/\/+$/, "");
-  const relayKey = String(env.OPENAI_API_KEY || env.AMZSSA_RELAY_API_KEY || "").trim();
+  const relayKey = cleanConfiguredKey(env.OPENAI_API_KEY || env.AMZSSA_RELAY_API_KEY || "");
   const reasoningModel = String(env.TEXT_MODEL || env.AMZSSA_MODEL_REASONING || "gpt-4.1").trim();
 
   const geminiBase = String(
@@ -160,7 +170,7 @@ function loadRuntimeConfig() {
   )
     .trim()
     .replace(/\/+$/, "");
-  const geminiKey = String(env.GEMINI_API_KEY || env.AMZSSA_GEMINI_API_KEY || "").trim();
+  const geminiKey = cleanConfiguredKey(env.GEMINI_API_KEY || env.AMZSSA_GEMINI_API_KEY || "");
   const geminiApiFormat = String(env.GEMINI_API_FORMAT || "auto")
     .trim()
     .toLowerCase();
@@ -177,15 +187,33 @@ function loadRuntimeConfig() {
     (geminiBase && geminiKey) || (hasExplicitMultimodalOnMainRelay && relayBase && relayKey)
   );
 
-  // Image generation upstream defaults to official Gemini API or any custom Gemini-compatible base URL
+  const imageProtocol = String(env.IMAGE_PROTOCOL || "auto").trim().toLowerCase();
+  const imageModel = String(env.IMAGE_MODEL || "").trim();
+  const rawImageBase = String(env.IMAGE_BASE_URL || "").trim().replace(/\/+$/, "");
+  const rawImageKey = cleanConfiguredKey(env.IMAGE_API_KEY || "");
+
+  // Image upstream resolution: explicit IMAGE_* -> GEMINI_* -> fallback to OPENAI_* when OpenAI image protocol or single OpenAI key is configured
+  const openAIImageFallback =
+    !rawImageKey &&
+    !geminiKey &&
+    Boolean(relayKey) &&
+    (imageProtocol === "openai" ||
+      /^(?:gpt-image|dall-e|flux|doubao-seedream|seedream|kolors)/i.test(imageModel) ||
+      /api\.openai\.com/i.test(relayBase));
+
   const amzssaBase = String(
-    env.IMAGE_BASE_URL || env.GEMINI_BASE_URL || sec.imageBaseUrl || "https://generativelanguage.googleapis.com"
+    rawImageBase ||
+      (geminiKey ? geminiBase : "") ||
+      (openAIImageFallback ? relayBase : "") ||
+      geminiBase ||
+      sec.imageBaseUrl ||
+      "https://generativelanguage.googleapis.com"
   )
     .trim()
     .replace(/\/+$/, "");
-  const amzssaKey = String(
-    env.IMAGE_API_KEY || env.GEMINI_API_KEY || sec.imageApiKey || ""
-  ).trim();
+  const amzssaKey = cleanConfiguredKey(
+    rawImageKey || geminiKey || (openAIImageFallback ? relayKey : "") || sec.imageApiKey || ""
+  );
 
   const lanTeamToken = String(
     env.STUDIO_ACCESS_TOKEN || sec.lanTeamToken || "amzssa-studio-local"
@@ -216,6 +244,10 @@ function loadRuntimeConfig() {
   ).trim();
   const upstreamProxy = String(
     env.AMZSSA_UPSTREAM_PROXY ||
+      env.HTTPS_PROXY ||
+      env.https_proxy ||
+      env.HTTP_PROXY ||
+      env.http_proxy ||
       process.env.AMZSSA_UPSTREAM_PROXY ||
       process.env.HTTPS_PROXY ||
       process.env.https_proxy ||
@@ -223,6 +255,8 @@ function loadRuntimeConfig() {
       process.env.http_proxy ||
       ""
   ).trim();
+  const configuredBindHost = String(env.CANVAS_BIND_HOST || bindHost || "127.0.0.1").trim();
+  const configPreset = String(env.AMZSSA_CONFIG_PRESET || "").trim().toLowerCase();
 
   return {
     relayBase,
@@ -234,6 +268,10 @@ function loadRuntimeConfig() {
     geminiModel,
     geminiDedicatedReady,
     hasExplicitMultimodalOnMainRelay,
+    imageProtocol,
+    imageModel,
+    rawImageBase,
+    rawImageKey,
     amzssaBase,
     amzssaKey,
     lanTeamToken,
@@ -244,6 +282,8 @@ function loadRuntimeConfig() {
     flowBridgeUrl,
     flowBridgeToken,
     upstreamProxy,
+    configuredBindHost,
+    configPreset,
   };
 }
 
@@ -464,7 +504,13 @@ async function requestUpstream(targetUrl, options) {
 
   let tunnelRawSock = null;
   if (isHttps && !isPrivateOrLocalHost(u.hostname)) {
-    const proxy = await detectSystemHttpsProxy();
+    let proxy = null;
+    if (options && typeof options.proxyUrl === "string") {
+      const pParsed = parseProxyEndpoint(options.proxyUrl);
+      proxy = pParsed && pParsed !== "off" ? pParsed : null;
+    } else {
+      proxy = await detectSystemHttpsProxy();
+    }
     if (proxy) {
       try {
         tunnelRawSock = await openConnectSocket(proxy, u.hostname, targetPort, Math.min(4500, hardMs));
@@ -642,8 +688,8 @@ async function handleBrainProxy(req, res, cfg) {
   let fallbackUsed = false;
 
   try {
-    // Route 1: Dedicated Gemini relay configured in .env
-    if (wantsGemini && cfg.geminiBase && cfg.geminiKey) {
+    // Route 1: Dedicated Gemini relay (also serves ALL brain requests when user only configured a Gemini Key!)
+    if ((wantsGemini || !cfg.relayKey) && cfg.geminiBase && cfg.geminiKey) {
       actualModel = cfg.geminiModel;
       const isNativeGemini =
         cfg.geminiApiFormat === "gemini" ||
@@ -728,7 +774,7 @@ async function handleBrainProxy(req, res, cfg) {
     // Route 2: Main company relay (api.openai.com)
     if (!cfg.relayKey) {
       return sendJson(res, 503, {
-        error: { message: "主机 ./.env 尚未配置 AMZSSA_RELAY_API_KEY" },
+        error: { message: "尚未配置 AI 大脑模型密钥，请点击网页顶部【模型配置】按钮一键填入 API Key" },
       });
     }
 
@@ -992,13 +1038,476 @@ async function applyPostGenFabricColorLock(genDataUrl, fingerprint) {
   }
 }
 
+
+function shouldUseOpenAIImageProtocol(cfg, reqModel) {
+  const proto = String((cfg && cfg.imageProtocol) || "auto").toLowerCase();
+  if (proto === "openai") return true;
+  if (proto === "gemini") return false;
+  const effModel = String((cfg && cfg.imageModel) || reqModel || "").trim();
+  if (/^(?:gpt-image|dall-e|flux|doubao-seedream|seedream|kolors|ideogram)/i.test(effModel)) return true;
+  if (cfg && /api\.openai\.com/i.test(String(cfg.amzssaBase || ""))) return true;
+  return false;
+}
+
+function mapAspectRatioToOpenAISize(aspectRatio, modelName) {
+  const r = String(aspectRatio || "1:1").trim();
+  const isGptImage = /^gpt-image/i.test(String(modelName || ""));
+  if (r === "16:9" || r === "4:3" || r === "3:2" || r === "21:9") {
+    return isGptImage ? "1536x1024" : "1792x1024";
+  }
+  if (r === "9:16" || r === "3:4" || r === "2:3" || r === "4:5") {
+    return isGptImage ? "1024x1536" : "1024x1792";
+  }
+  return "1024x1024";
+}
+
+function buildMultipartFormData(fields, files) {
+  const boundary = "----AMZSSAForm" + crypto.randomBytes(8).toString("hex");
+  const chunks = [];
+  for (const [k, v] of Object.entries(fields || {})) {
+    if (v === undefined || v === null || v === "") continue;
+    chunks.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${String(v)}\r\n`, "utf8"));
+  }
+  for (const f of files || []) {
+    chunks.push(
+      Buffer.from(
+        `--${boundary}\r\nContent-Disposition: form-data; name="${f.field}"; filename="${f.filename}"\r\nContent-Type: ${f.mime}\r\n\r\n`,
+        "utf8"
+      )
+    );
+    chunks.push(f.buffer);
+    chunks.push(Buffer.from("\r\n", "utf8"));
+  }
+  chunks.push(Buffer.from(`--${boundary}--\r\n`, "utf8"));
+  return {
+    contentType: `multipart/form-data; boundary=${boundary}`,
+    body: Buffer.concat(chunks),
+  };
+}
+
+async function generateImageViaOpenAIProtocol(cfg, opts) {
+  const prompt = String((opts && opts.prompt) || "").trim();
+  const dataUrls = Array.isArray(opts && opts.dataUrls) ? opts.dataUrls : [];
+  const aspectRatio = String((opts && opts.aspectRatio) || "1:1");
+  const chosenModel = String((cfg && cfg.imageModel) || (opts && opts.model) || "gpt-image-1").trim() || "gpt-image-1";
+  const base = normalizeOpenAIBase(cfg.amzssaBase);
+  const size = mapAspectRatioToOpenAISize(aspectRatio, chosenModel);
+  const isGptImg = /^gpt-image/i.test(chosenModel);
+
+  let up = null;
+  // When reference images are attached and model supports /v1/images/edits (gpt-image-*), try edits first
+  if (dataUrls.length > 0 && isGptImg) {
+    try {
+      const files = [];
+      for (let i = 0; i < Math.min(dataUrls.length, 4); i++) {
+        const m = String(dataUrls[i] || "").match(/^data:([^;]+);base64,(.*)$/s);
+        if (!m) continue;
+        const ext = /png/i.test(m[1]) ? "png" : /webp/i.test(m[1]) ? "webp" : "jpg";
+        files.push({
+          field: dataUrls.length > 1 ? "image[]" : "image",
+          filename: `ref_${i + 1}.${ext}`,
+          mime: m[1],
+          buffer: Buffer.from(m[2].replace(/\s+/g, ""), "base64"),
+        });
+      }
+      if (files.length) {
+        const mp = buildMultipartFormData({ model: chosenModel, prompt, size }, files);
+        up = await requestUpstream(base + "/v1/images/edits", {
+          method: "POST",
+          headers: {
+            "Content-Type": mp.contentType,
+            Authorization: "Bearer " + cfg.amzssaKey,
+          },
+          body: mp.body,
+          timeoutMs: 120000,
+        });
+      }
+    } catch {}
+  }
+
+  if (!up || up.status < 200 || up.status >= 300) {
+    const genBody = { model: chosenModel, prompt, n: 1, size };
+    if (!isGptImg) genBody.response_format = "b64_json";
+    up = await requestUpstream(base + "/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + cfg.amzssaKey,
+      },
+      body: Buffer.from(JSON.stringify(genBody), "utf8"),
+      timeoutMs: 120000,
+    });
+  }
+
+  if (!up || up.status < 200 || up.status >= 300) {
+    const errText = up && up.body ? up.body.toString("utf8").slice(0, 500) : "OpenAI 图像接口连接失败";
+    return { ok: false, status: (up && up.status) || 502, error: errText };
+  }
+
+  const parsed = JSON.parse(up.body.toString("utf8") || "{}");
+  const item = parsed && Array.isArray(parsed.data) && parsed.data[0];
+  let b64 = item && item.b64_json ? String(item.b64_json) : "";
+  let mime = "image/png";
+  if (!b64 && item && item.url) {
+    const imgUp = await requestUpstream(String(item.url), { method: "GET", timeoutMs: 45000 });
+    if (imgUp && imgUp.status >= 200 && imgUp.status < 300 && imgUp.body && imgUp.body.length) {
+      mime = String(imgUp.headers["content-type"] || "image/png").split(";")[0].trim();
+      b64 = imgUp.body.toString("base64");
+    }
+  }
+  if (!b64) {
+    return { ok: false, status: 502, error: `模型 ${chosenModel} 未返回有效图片数据` };
+  }
+  return {
+    ok: true,
+    status: 200,
+    mime,
+    b64,
+    dataUrl: `data:${mime};base64,${b64}`,
+    model: chosenModel,
+  };
+}
+
+function isLocalLoopbackRequest(req) {
+  const ra = String((req && req.socket && req.socket.remoteAddress) || "").trim();
+  return ra === "127.0.0.1" || ra === "::1" || ra === "::ffff:127.0.0.1";
+}
+
+function canManageModelConfig(req, cfg) {
+  if (isLocalLoopbackRequest(req)) return true;
+  const pin = String(req.headers["x-amzssa-admin-pin"] || "").trim();
+  return Boolean(pin) && verifyAdminPinValue(pin, cfg);
+}
+
+function maskSecretKey(k) {
+  const s = String(k || "").trim();
+  if (!s) return "";
+  if (s.length <= 8) return "****" + s.slice(-2);
+  return s.slice(0, 6) + "••••" + s.slice(-4);
+}
+
+function inferModelConfigPreset(cfg) {
+  if (cfg.configPreset && ["relay", "gemini_official", "openai_official", "dual"].includes(cfg.configPreset)) {
+    return cfg.configPreset;
+  }
+  const hasG = Boolean(cfg.geminiKey);
+  const hasO = Boolean(cfg.relayKey);
+  const hasImg = Boolean(cfg.rawImageKey);
+  const isGemOff = /generativelanguage\.googleapis\.com/i.test(cfg.geminiBase);
+  const isOaiOff = /api\.openai\.com/i.test(cfg.relayBase);
+  if (hasImg && (cfg.rawImageBase !== cfg.geminiBase || cfg.rawImageKey !== cfg.geminiKey)) return "dual";
+  if (hasG && !hasO && isGemOff) return "gemini_official";
+  if (hasO && !hasG && isOaiOff) return "openai_official";
+  if ((hasG || hasO) && !isGemOff && !isOaiOff) return "relay";
+  if (hasG && hasO && (isGemOff || isOaiOff)) return "dual";
+  return "relay";
+}
+
+function writeMergedDotEnv(updates) {
+  const envPath = path.resolve(__dirname, ".env");
+  const examplePath = path.resolve(__dirname, ".env.example");
+  let baseText = "";
+  if (fs.existsSync(envPath)) {
+    baseText = fs.readFileSync(envPath, "utf8");
+  } else if (fs.existsSync(examplePath)) {
+    baseText = fs.readFileSync(examplePath, "utf8");
+  }
+
+  const lines = baseText ? baseText.split(/\r?\n/) : [];
+  const handled = new Set();
+  const outLines = lines.map((rawLine) => {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith("#")) return rawLine;
+    const eqIdx = rawLine.indexOf("=");
+    if (eqIdx <= 0) return rawLine;
+    const key = rawLine.slice(0, eqIdx).trim();
+    if (Object.prototype.hasOwnProperty.call(updates, key)) {
+      handled.add(key);
+      const val = String(updates[key] == null ? "" : updates[key]).replace(/[\r\n]/g, "").trim();
+      return `${key}=${val}`;
+    }
+    return rawLine;
+  });
+
+  const extraLines = [];
+  for (const [k, v] of Object.entries(updates)) {
+    if (!handled.has(k)) {
+      const val = String(v == null ? "" : v).replace(/[\r\n]/g, "").trim();
+      extraLines.push(`${k}=${val}`);
+    }
+  }
+  if (extraLines.length) {
+    if (outLines.length && outLines[outLines.length - 1].trim() !== "") outLines.push("");
+    outLines.push("# Added by AMZSSA Visual Model Config UI");
+    outLines.push(...extraLines);
+  }
+  fs.writeFileSync(envPath, outLines.join("\n").replace(/\n+$/, "\n"), "utf8");
+  // Force instant hot reload on next request
+  hotCache.envPath = "";
+  hotCache.envMtime = 0;
+  hotCache.envData = {};
+  return envPath;
+}
+
+async function handleModelConfigGet(req, res, cfg) {
+  if (!canManageModelConfig(req, cfg)) {
+    return sendJson(res, 403, {
+      ok: false,
+      needsAdminPin: true,
+      error: "您正在通过局域网访问主机，查看或修改主机 API 密钥需要先输入管理员口令（ADMIN_PIN）",
+    });
+  }
+  return sendJson(res, 200, {
+    ok: true,
+    isLocalhost: isLocalLoopbackRequest(req),
+    preset: inferModelConfigPreset(cfg),
+    geminiBase: cfg.geminiBase,
+    hasGeminiKey: Boolean(cfg.geminiKey),
+    geminiKeyMasked: maskSecretKey(cfg.geminiKey),
+    imageBase: cfg.rawImageBase || cfg.amzssaBase,
+    hasImageKey: Boolean(cfg.rawImageKey || cfg.amzssaKey),
+    imageKeyMasked: maskSecretKey(cfg.rawImageKey || cfg.amzssaKey),
+    imageProtocol: cfg.imageProtocol || "auto",
+    imageModel: cfg.imageModel || (shouldUseOpenAIImageProtocol(cfg, "") ? "gpt-image-1" : "gemini-3-pro-image-preview"),
+    openaiBase: cfg.relayBase,
+    hasOpenaiKey: Boolean(cfg.relayKey),
+    openaiKeyMasked: maskSecretKey(cfg.relayKey),
+    textModel: cfg.reasoningModel || "gpt-4.1",
+    geminiModel: cfg.geminiModel || "gemini-2.5-pro",
+    httpProxy: cfg.upstreamProxy || "",
+    bindHost: cfg.configuredBindHost || "127.0.0.1",
+    imageReady: Boolean(cfg.amzssaKey),
+    brainReady: Boolean(cfg.relayKey || cfg.geminiKey),
+  });
+}
+
+async function handleModelConfigSave(req, res, cfg) {
+  if (!canManageModelConfig(req, cfg)) {
+    return sendJson(res, 403, {
+      ok: false,
+      needsAdminPin: true,
+      error: "局域网远程修改主机 API 密钥需要输入管理员口令（ADMIN_PIN）",
+    });
+  }
+  let body;
+  try {
+    const buf = await readRequestBody(req, 128 * 1024);
+    body = JSON.parse(buf.toString("utf8") || "{}");
+  } catch {
+    return sendJson(res, 400, { ok: false, error: "配置数据格式无效" });
+  }
+
+  const preset = String(body.preset || "relay").trim().toLowerCase();
+  const proxyVal = String(body.httpProxy || "").trim();
+  const bindVal = body.lanShare ? "0.0.0.0" : "127.0.0.1";
+  const updates = {
+    AMZSSA_CONFIG_PRESET: preset,
+    HTTP_PROXY: proxyVal,
+    HTTPS_PROXY: proxyVal,
+    CANVAS_BIND_HOST: bindVal,
+  };
+
+  function resolveIncomingKey(inputVal, existingKey, clearFlag) {
+    if (clearFlag) return "";
+    const trimmed = String(inputVal || "").trim();
+    if (!trimmed) return existingKey || "";
+    return trimmed;
+  }
+
+  if (preset === "relay") {
+    const base = String(body.relayBase || "").trim().replace(/\/+$/, "");
+    const key = resolveIncomingKey(body.relayKey, cfg.amzssaKey || cfg.relayKey, body.clearKeys);
+    if (!base) return sendJson(res, 400, { ok: false, error: "请填写中转站网址（例如 https://api.example.com）" });
+    if (!key) return sendJson(res, 400, { ok: false, error: "请粘贴您的 API Key" });
+    const imgModel = String(body.imageModel || "gemini-3-pro-image-preview").trim();
+    const txtModel = String(body.textModel || "gpt-4.1").trim();
+    const proto = /^(?:gpt-image|dall-e|flux|doubao-seedream|seedream|kolors)/i.test(imgModel) ? "openai" : "gemini";
+    const gemBaseClean = base.replace(/\/v1$/i, "");
+    const oaiBaseClean = /\/v1$/i.test(base) ? base : base + "/v1";
+    Object.assign(updates, {
+      GEMINI_BASE_URL: gemBaseClean,
+      GEMINI_API_KEY: key,
+      IMAGE_BASE_URL: proto === "openai" ? oaiBaseClean : gemBaseClean,
+      IMAGE_API_KEY: key,
+      IMAGE_PROTOCOL: proto,
+      IMAGE_MODEL: imgModel,
+      OPENAI_BASE_URL: oaiBaseClean,
+      OPENAI_API_KEY: key,
+      TEXT_MODEL: txtModel,
+      GEMINI_MODEL: String(body.geminiModel || "gemini-2.5-pro").trim(),
+    });
+  } else if (preset === "gemini_official") {
+    const key = resolveIncomingKey(body.geminiKey, cfg.geminiKey, body.clearKeys);
+    if (!key) return sendJson(res, 400, { ok: false, error: "请粘贴您的 Google Gemini 官方 API Key（通常以 AIzaSy 开头）" });
+    const imgModel = String(body.imageModel || "gemini-3-pro-image-preview").trim();
+    const gemModel = String(body.geminiModel || "gemini-2.5-pro").trim();
+    Object.assign(updates, {
+      GEMINI_BASE_URL: "https://generativelanguage.googleapis.com",
+      GEMINI_API_KEY: key,
+      IMAGE_BASE_URL: "https://generativelanguage.googleapis.com",
+      IMAGE_API_KEY: key,
+      IMAGE_PROTOCOL: "gemini",
+      IMAGE_MODEL: imgModel,
+      OPENAI_BASE_URL: "https://api.openai.com/v1",
+      OPENAI_API_KEY: "",
+      GEMINI_MODEL: gemModel,
+      TEXT_MODEL: gemModel,
+    });
+  } else if (preset === "openai_official") {
+    const key = resolveIncomingKey(body.openaiKey, cfg.relayKey, body.clearKeys);
+    if (!key) return sendJson(res, 400, { ok: false, error: "请粘贴您的 OpenAI 官方 API Key（通常以 sk- 开头）" });
+    const imgModel = String(body.imageModel || "gpt-image-1").trim();
+    const txtModel = String(body.textModel || "gpt-4.1").trim();
+    Object.assign(updates, {
+      OPENAI_BASE_URL: "https://api.openai.com/v1",
+      OPENAI_API_KEY: key,
+      TEXT_MODEL: txtModel,
+      IMAGE_BASE_URL: "https://api.openai.com/v1",
+      IMAGE_API_KEY: key,
+      IMAGE_PROTOCOL: "openai",
+      IMAGE_MODEL: imgModel,
+      GEMINI_BASE_URL: "https://generativelanguage.googleapis.com",
+      GEMINI_API_KEY: "",
+    });
+  } else {
+    // dual advanced mode
+    const imgBase = String(body.imageBase || "https://generativelanguage.googleapis.com").trim().replace(/\/+$/, "");
+    const imgKey = resolveIncomingKey(body.imageKey, cfg.rawImageKey || cfg.geminiKey, body.clearImageKey);
+    const imgProto = String(body.imageProtocol || "auto").trim().toLowerCase();
+    const imgModel = String(body.imageModel || "gemini-3-pro-image-preview").trim();
+    const oaiBase = String(body.openaiBase || "https://api.openai.com/v1").trim().replace(/\/+$/, "");
+    const oaiKey = resolveIncomingKey(body.openaiKey, cfg.relayKey, body.clearOpenaiKey);
+    const txtModel = String(body.textModel || "gpt-4.1").trim();
+    if (!imgKey && !oaiKey) {
+      return sendJson(res, 400, { ok: false, error: "请至少填写生图接口 API Key 或文字大脑 API Key" });
+    }
+    Object.assign(updates, {
+      GEMINI_BASE_URL: imgBase.replace(/\/v1$/i, ""),
+      GEMINI_API_KEY: imgKey,
+      IMAGE_BASE_URL: imgBase,
+      IMAGE_API_KEY: imgKey,
+      IMAGE_PROTOCOL: imgProto,
+      IMAGE_MODEL: imgModel,
+      OPENAI_BASE_URL: oaiBase,
+      OPENAI_API_KEY: oaiKey,
+      TEXT_MODEL: txtModel,
+    });
+  }
+
+  try {
+    writeMergedDotEnv(updates);
+    const fresh = loadRuntimeConfig();
+    return sendJson(res, 200, {
+      ok: true,
+      savedTo: ".env",
+      imageReady: Boolean(fresh.amzssaKey),
+      brainReady: Boolean(fresh.relayKey || fresh.geminiKey),
+      imageModel: fresh.imageModel,
+      imageProtocol: fresh.imageProtocol,
+      textModel: fresh.reasoningModel,
+      needsRestartForBindHost: fresh.configuredBindHost !== bindHost,
+    });
+  } catch (err) {
+    return sendJson(res, 500, { ok: false, error: "写入 .env 失败：" + String(err && err.message ? err.message : err) });
+  }
+}
+
+async function handleModelConfigTest(req, res, cfg) {
+  if (!canManageModelConfig(req, cfg)) {
+    return sendJson(res, 403, { ok: false, needsAdminPin: true, error: "局域网测试需要管理员口令" });
+  }
+  let body;
+  try {
+    const buf = await readRequestBody(req, 64 * 1024);
+    body = JSON.parse(buf.toString("utf8") || "{}");
+  } catch {
+    return sendJson(res, 400, { ok: false, error: "请求格式无效" });
+  }
+
+  const preset = String(body.preset || "relay").trim().toLowerCase();
+  const proxyUrl = String(body.httpProxy || "").trim();
+  let testUrl = "";
+  let headers = { "Content-Type": "application/json" };
+  let isOfficial = false;
+
+  if (preset === "gemini_official") {
+    const key = String(body.geminiKey || "").trim() || cfg.geminiKey;
+    if (!key) return sendJson(res, 400, { ok: false, error: "请先粘贴 Google Gemini 官方 API Key" });
+    testUrl = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=3";
+    headers["x-goog-api-key"] = key;
+    isOfficial = true;
+  } else if (preset === "openai_official") {
+    const key = String(body.openaiKey || "").trim() || cfg.relayKey;
+    if (!key) return sendJson(res, 400, { ok: false, error: "请先粘贴 OpenAI 官方 API Key" });
+    testUrl = "https://api.openai.com/v1/models";
+    headers["Authorization"] = "Bearer " + key;
+    isOfficial = true;
+  } else if (preset === "relay") {
+    const base = String(body.relayBase || "").trim().replace(/\/+$/, "");
+    const key = String(body.relayKey || "").trim() || cfg.amzssaKey || cfg.relayKey;
+    if (!base || !key) return sendJson(res, 400, { ok: false, error: "请先填写中转站网址与 API Key" });
+    const oaiBase = /\/v1$/i.test(base) ? base : base + "/v1";
+    testUrl = oaiBase + "/models";
+    headers["Authorization"] = "Bearer " + key;
+    isOfficial = /googleapis\.com|api\.openai\.com/i.test(base);
+  } else {
+    const base = String(body.imageBase || body.openaiBase || "").trim().replace(/\/+$/, "");
+    const key = String(body.imageKey || body.openaiKey || "").trim() || cfg.amzssaKey || cfg.relayKey;
+    if (!base || !key) return sendJson(res, 400, { ok: false, error: "请先填写接口网址与 API Key" });
+    const isGem = /googleapis\.com/i.test(base) || String(body.imageProtocol || "") === "gemini";
+    testUrl = isGem ? base.replace(/\/v1beta$/i, "") + "/v1beta/models?pageSize=3" : normalizeOpenAIBase(base) + "/v1/models";
+    if (isGem) headers["x-goog-api-key"] = key;
+    headers["Authorization"] = "Bearer " + key;
+    isOfficial = /googleapis\.com|api\.openai\.com/i.test(base);
+  }
+
+  const t0 = Date.now();
+  try {
+    const up = await requestUpstream(testUrl, {
+      method: "GET",
+      headers,
+      timeoutMs: 10000,
+      proxyUrl,
+    });
+    const ms = Date.now() - t0;
+    if (up.status >= 200 && up.status < 300) {
+      return sendJson(res, 200, {
+        ok: true,
+        latencyMs: ms,
+        message: `连接成功（${ms}ms）！接口地址与 API Key 均有效，点击下方「保存并立即生效」即可开始出图。`,
+      });
+    }
+    if (up.status === 401 || up.status === 403) {
+      return sendJson(res, 200, {
+        ok: false,
+        status: up.status,
+        message: `密钥鉴权失败（HTTP ${up.status}）：请检查 API Key 是否复制完整、有无多余空格，或确认余额是否充足。`,
+      });
+    }
+    return sendJson(res, 200, {
+      ok: false,
+      status: up.status,
+      message: `接口返回 HTTP ${up.status}（${ms}ms）：部分中转站不支持 /models 探针，若确认网址与 Key 无误可直接点「保存并立即生效」后生图实测。`,
+    });
+  } catch (err) {
+    const em = String(err && err.message ? err.message : err);
+    const hint = isOfficial && !proxyUrl
+      ? "国内电脑直连 Google/OpenAI 官方接口需开启代理，请在下方「本地代理地址」填入如 http://127.0.0.1:7890 后再测，或改选「国内一站式中转站」！"
+      : "请检查网址拼写（需以 https:// 开头）、本地代理端口是否正确，或网络是否通畅。";
+    return sendJson(res, 200, {
+      ok: false,
+      message: `连接失败（${em}）：${hint}`,
+    });
+  }
+}
+
 async function handleAmzssaProxy(req, res, cfg, subPathWithQuery) {
   if (!checkLanAuth(req, cfg)) {
     return sendJson(res, 401, { error: { message: "未授权：局域网团队口令无效" } });
   }
   if (!cfg.amzssaKey) {
     return sendJson(res, 503, {
-      error: { message: "主机尚未配置 AMZSSA 生图密钥，请检查 amzssa-gateway.secret.json" },
+      error: { message: "尚未绑定生图模型 API Key，请点击网页顶部【模型配置】按钮一键填入密钥" },
     });
   }
 
@@ -1078,7 +1587,68 @@ async function handleAmzssaProxy(req, res, cfg, subPathWithQuery) {
     } catch {}
   }
 
-  const targetUrl = cfg.amzssaBase + cleanSubPath;
+  // Support OpenAI /v1/images/* protocol (e.g. OpenAI official gpt-image-1 / dall-e-3 or OpenAI-format relays)
+  const reqModelMatch = cleanSubPath.match(/\/models\/([^/:?]+)/i);
+  const reqModelFromPath = reqModelMatch ? decodeURIComponent(reqModelMatch[1]) : "";
+  if (
+    (req.method || "POST").toUpperCase() === "POST" &&
+    /:generateContent/i.test(cleanSubPath) &&
+    shouldUseOpenAIImageProtocol(cfg, reqModelFromPath)
+  ) {
+    try {
+      const parsedReq = JSON.parse(rawBuf.toString("utf8") || "{}");
+      const parts =
+        parsedReq && Array.isArray(parsedReq.contents) && parsedReq.contents[0] && Array.isArray(parsedReq.contents[0].parts)
+          ? parsedReq.contents[0].parts
+          : [];
+      let promptTxt = "";
+      const refUrls = [];
+      for (const p of parts) {
+        if (!p) continue;
+        if (typeof p.text === "string" && p.text.trim()) promptTxt += (promptTxt ? "\n" : "") + p.text.trim();
+        const inl = p.inline_data || p.inlineData;
+        if (inl && inl.data) {
+          refUrls.push(`data:${inl.mime_type || inl.mimeType || "image/png"};base64,${inl.data}`);
+        }
+      }
+      const ar =
+        (parsedReq && parsedReq.generationConfig && parsedReq.generationConfig.imageConfig && parsedReq.generationConfig.imageConfig.aspectRatio) ||
+        "1:1";
+      const oaiRes = await generateImageViaOpenAIProtocol(cfg, {
+        prompt: promptTxt || "Commercial studio product photograph",
+        dataUrls: refUrls,
+        aspectRatio: ar,
+        model: cfg.imageModel || reqModelFromPath || "gpt-image-1",
+      });
+      if (!oaiRes.ok) {
+        return sendJson(res, oaiRes.status || 502, { error: { message: oaiRes.error || "OpenAI 图像模型生成失败" } });
+      }
+      let outB64 = oaiRes.b64;
+      let outMime = oaiRes.mime || "image/png";
+      if (appliedFabricLock && appliedFabricLock.fingerprint) {
+        try {
+          const lockedUrl = await applyPostGenFabricColorLock(`data:${outMime};base64,${outB64}`, appliedFabricLock.fingerprint);
+          const lm = String(lockedUrl || "").match(/^data:([^;]+);base64,(.*)$/s);
+          if (lm) {
+            outMime = lm[1];
+            outB64 = lm[2];
+          }
+        } catch {}
+      }
+      return sendJson(res, 200, {
+        candidates: [{ content: { parts: [{ inlineData: { mimeType: outMime, data: outB64 } }] } }],
+      });
+    } catch (e) {
+      return sendJson(res, 502, { error: { message: "OpenAI 图像接口调用异常：" + String(e && e.message ? e.message : e) } });
+    }
+  }
+
+  // Honor user-configured custom Gemini image model override from visual Model Config UI
+  let finalSubPath = cleanSubPath;
+  if (cfg.imageModel && /:generateContent/i.test(finalSubPath) && !shouldUseOpenAIImageProtocol(cfg, cfg.imageModel)) {
+    finalSubPath = finalSubPath.replace(/(\/models\/)[^/:?]+/i, "$1" + encodeURIComponent(cfg.imageModel));
+  }
+  const targetUrl = cfg.amzssaBase + finalSubPath;
   const fwdHeaders = {
     "Content-Type": req.headers["content-type"] || "application/json",
     Authorization: "Bearer " + cfg.amzssaKey,
@@ -1331,6 +1901,26 @@ async function runUnifiedImageGenerateCore(cfg, opts) {
 
   async function tryAmzssaGenerate() {
     if (!cfg.amzssaKey) return null;
+    if (shouldUseOpenAIImageProtocol(cfg, cfg.imageModel)) {
+      const oaiRes = await generateImageViaOpenAIProtocol(cfg, {
+        prompt,
+        dataUrls: images,
+        aspectRatio,
+        model: cfg.imageModel || "gpt-image-1",
+      });
+      if (oaiRes.ok && oaiRes.dataUrl) {
+        return {
+          ok: true,
+          dataUrl: oaiRes.dataUrl,
+          provider: "openai-image",
+          model: oaiRes.model,
+          qualityMode: isPro ? "pro" : "fast",
+          imageSize: reqSize,
+        };
+      }
+      lastErrorMsg = oaiRes.error || "OpenAI 图像模型生成失败";
+      return null;
+    }
     const parts = [{ text: prompt }];
     for (const dUrl of images) {
       const m = dUrl.match(/^data:([^;]+);base64,(.*)$/s);
@@ -1338,9 +1928,12 @@ async function runUnifiedImageGenerateCore(cfg, opts) {
     }
     // v5.49: All product reference-image generations prioritize Pro over Flash to prevent plastic fabric smoothing
     const preferProModel = isPro || images.length > 0;
-    const modelChain = preferProModel
-      ? ["gemini-3-pro-image-preview", "gemini-3.1-flash-image-preview", "gemini-nano-banana-2.1"]
-      : ["gemini-3.1-flash-image-preview", "gemini-3-pro-image-preview", "gemini-nano-banana-2.1"];
+    const baseChain = preferProModel
+      ? ["gemini-3-pro-image-preview", "gemini-3.1-flash-image-preview", "gemini-2.5-flash-image-preview"]
+      : ["gemini-3.1-flash-image-preview", "gemini-3-pro-image-preview", "gemini-2.5-flash-image-preview"];
+    const modelChain = (cfg.imageModel ? [cfg.imageModel, ...baseChain] : baseChain).filter(
+      (m, i, a) => m && a.indexOf(m) === i
+    );
     let slowOr502Count = 0;
     for (let mi = 0; mi < modelChain.length; mi++) {
       const modelName = modelChain[mi];
@@ -5112,8 +5705,11 @@ function createAppServer() {
         return sendJson(res, 200, {
           ok: true,
           version: STUDIO_VERSION,
-          brainModel: cfg.reasoningModel,
-          brainReady: Boolean(cfg.relayKey),
+          brainModel: cfg.relayKey ? cfg.reasoningModel : (cfg.geminiKey ? cfg.geminiModel : cfg.reasoningModel),
+          brainReady: Boolean(cfg.relayKey || cfg.geminiKey),
+          imageReady: Boolean(cfg.amzssaKey),
+          imageModel: cfg.imageModel || (shouldUseOpenAIImageProtocol(cfg, "") ? "gpt-image-1" : "gemini-3-pro-image-preview"),
+          imageProtocol: cfg.imageProtocol || "auto",
           geminiDedicatedReady: cfg.geminiDedicatedReady,
           geminiModelLabel: cfg.geminiDedicatedReady
             ? cfg.geminiModel
@@ -5135,6 +5731,16 @@ function createAppServer() {
           },
           flow,
         });
+      }
+
+      if (pathname === "/api/amzssa/model-config" && req.method === "GET") {
+        return handleModelConfigGet(req, res, cfg);
+      }
+      if (pathname === "/api/amzssa/model-config" && req.method === "POST") {
+        return handleModelConfigSave(req, res, cfg);
+      }
+      if (pathname === "/api/amzssa/model-config/test" && req.method === "POST") {
+        return handleModelConfigTest(req, res, cfg);
       }
 
       if (pathname === "/api/amzssa/verify-admin" && req.method === "POST") {
