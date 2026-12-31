@@ -3437,7 +3437,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   height: 22px;
 }
 
-/* Ctrl+K 全局命令钮 & 提问题直达胶囊 */
+/* Ctrl+K 全局命令钮 */
 .amzssa-cmdk-trigger {
   display: inline-flex;
   align-items: center;
@@ -3471,58 +3471,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   color: var(--amzssa-ink-2);
 }
 
-.amzssa-feedback-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
-  border-radius: 9px;
-  border: 1px solid var(--amzssa-craft-border);
-  background: var(--amzssa-craft-soft);
-  color: var(--amzssa-craft-ink);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 60ms ease;
-}
-
-.amzssa-feedback-pill .amzssa-ico {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.amzssa-feedback-pill .amzssa-ico svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-}
-
-.amzssa-feedback-pill .amzssa-fb-short {
-  display: none;
-}
-
-.amzssa-feedback-pill:hover {
-  background: var(--amzssa-craft);
-  border-color: transparent;
-  color: #FFFFFF;
-  transform: translateY(-1px);
-}
-
-/* 画布编辑页（/canvas/:id）极简收拢：提问题按钮改短文案，总宽 <= 980px 绝不越界 */
-#amzssa-studio-dock.amzssa-dock-top .amzssa-feedback-pill {
-  padding: 5px 8px;
-}
-
-#amzssa-studio-dock.amzssa-dock-top .amzssa-feedback-pill .amzssa-fb-full {
-  display: none;
-}
-
-#amzssa-studio-dock.amzssa-dock-top .amzssa-feedback-pill .amzssa-fb-short {
-  display: inline;
-}
-
+/* 画布编辑页（/canvas/:id）极简收拢，总宽 <= 980px 绝不越界 */
 #amzssa-studio-dock.amzssa-dock-top .amzssa-cmdk-trigger > span:not(.amzssa-ico) {
   display: none;
 }

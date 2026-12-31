@@ -347,13 +347,7 @@
       "</div>" +
       '<button type="button" class="amzssa-sfx-btn' + (AMZSSASfx.isEnabled() ? "" : " is-muted") + '" id="amzssa-sfx-toggle" title="' + (AMZSSASfx.isEnabled() ? "触感微音效已开启（点击静音）" : "触感微音效已静音（点击开启）") + '">' +
       (AMZSSASfx.isEnabled() ? AMZSSA_ICONS.volOn : AMZSSA_ICONS.volOff) +
-      "</button>" +
-      '<div class="amzssa-portal-links" aria-label="工单反馈">' +
-      '  <a class="amzssa-portal-link" href="/feedback" target="_blank" rel="noopener" title="打开卖家互助团内测提单与 AI 修单看板">' +
-      "    <span>工单</span>" +
-      AMZSSA_ICONS.extHub +
-      "  </a>" +
-      "</div>";
+      "</button>";
 
     wrap.querySelector("#amzssa-sfx-toggle").addEventListener("click", function (ev) {
       var on = AMZSSASfx.toggle();
@@ -15601,16 +15595,11 @@
       "  </div>" +
       "</div>" +
       '<span class="amzssa-dock-sep"></span>' +
-      // Ctrl+K 全局命令搜索舱按钮 + 直达提问题入口 + 画布内四色主题快切
+      // Ctrl+K 全局命令搜索舱按钮 + 画布内四色主题快切
       '<button type="button" class="amzssa-cmdk-trigger" id="amzssa-btn-cmdk" title="按下 Ctrl+K 或点击此钮，瞬时搜索并执行任意功能、标准流与主题">' +
       '  <span class="amzssa-ico">' + AMZSSA_ICONS.searchCmd + "</span>" +
       "  <span>命令搜索</span>" +
       "  <kbd>Ctrl+K</kbd>" +
-      "</button>" +
-      '<button type="button" class="amzssa-feedback-pill" id="amzssa-btn-feedback" title="遇到报错、效果不准或想要新功能，点击粘贴截图直接提交，AI 收到后自动修单并弹窗验收">' +
-      '  <span class="amzssa-ico">' + AMZSSA_ICONS.messageBug + "</span>" +
-      '  <span class="amzssa-fb-full">提问题 / 要新功能</span>' +
-      '  <span class="amzssa-fb-short">提问题</span>' +
       "</button>" +
       '<div id="amzssa-canvas-theme-seg" role="group" aria-label="画布快速切换主题">' +
       ["warm", "emerald", "slate", "dark"]
@@ -15726,7 +15715,6 @@
     dock.querySelector("#amzssa-btn-viral-video").addEventListener("click", openViralVideoModal);
     dock.querySelector("#amzssa-btn-archive").addEventListener("click", openArchiveModal);
     dock.querySelector("#amzssa-btn-tutorial").addEventListener("click", openTutorialVideoModal);
-    dock.querySelector("#amzssa-btn-feedback").addEventListener("click", openInlineFeedbackModal);
     dock.querySelector("#amzssa-btn-restore-tpl").addEventListener("click", function () {
       localStorage.removeItem(WORKFLOW_SEED_KEY);
       showToast("正在为您补齐 4 条卖家互助团主推沙发/家居单品标准节点流（已上传图的画布自动保留）...");
@@ -15844,14 +15832,6 @@
     });
   }
 
-  function openInlineFeedbackModal() {
-    if (window.AMZSSAFeedback && typeof window.AMZSSAFeedback.open === "function") {
-      window.AMZSSAFeedback.open({ line: "01", lastError: lastCapturedErrorText });
-    } else {
-      window.open("/feedback?line=01", "_blank", "noopener");
-    }
-  }
-
   // -------------------------------------------------------------------------
   // 5C. Linear / Raycast 级 Ctrl+K 全局命令舱 + Alt+1~7 快捷键
   // -------------------------------------------------------------------------
@@ -15880,7 +15860,6 @@
       { group: "视觉主题与工具", icon: "swatch", title: "切换主题：松墨高定（Pine Emerald）", desc: "深松墨绿 × 熔岩陶橘质感皮肤", kw: "主题 松墨 emerald", run: function () { applyAMZSSATheme("emerald"); } },
       { group: "视觉主题与工具", icon: "swatch", title: "切换主题：深海精密（Precision Slate）", desc: "精密深海蓝高对比冷调皮肤", kw: "主题 深海 slate", run: function () { applyAMZSSATheme("slate"); } },
       { group: "视觉主题与工具", icon: "swatch", title: "切换主题：暗房校色（Obsidian Darkroom）", desc: "专业修图师暖黑曜石暗房模式", kw: "主题 暗房 暗色 dark obsidian", run: function () { applyAMZSSATheme("dark"); } },
-      { group: "视觉主题与工具", icon: "messageBug", title: "粘贴截图提问题 / 要新功能", desc: "提交后自动唤醒 AI 研发线修单，修好自动弹窗验收", kw: "提问题 反馈 工单 bug 新功能 feedback", run: openInlineFeedbackModal },
       { group: "视觉主题与工具", icon: "archiveBox", title: "归档成品到 E 盘共享库", desc: "按 SKU / 平台 / 图位归类入库", kw: "归档 archive", run: openArchiveModal },
     ];
   }
@@ -16599,7 +16578,7 @@
       }
     });
 
-    // Translate raw technical error messages inside Ant Design toast notifications & capture for 1-click feedback
+    // Translate raw technical error messages inside Ant Design toast notifications
     var notices = document.querySelectorAll(".ant-message-notice-content");
     notices.forEach(function (el) {
       var txt = (el.textContent || "").trim();
