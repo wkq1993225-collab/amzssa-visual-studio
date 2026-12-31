@@ -145,6 +145,35 @@
     return document.documentElement.classList.contains("dark") ? "dark" : "warm";
   }
 
+    function syncSlidingSegThumb(segEl) {
+    if (!segEl) return;
+    var activeBtn = segEl.querySelector(".active");
+    if (!activeBtn) return;
+    var thumb = segEl.querySelector(".amzssa-seg-thumb");
+    if (!thumb) {
+      thumb = document.createElement("span");
+      thumb.className = "amzssa-seg-thumb";
+      thumb.setAttribute("aria-hidden", "true");
+      segEl.insertBefore(thumb, segEl.firstChild);
+      segEl.classList.add("has-thumb");
+    }
+    var w = activeBtn.offsetWidth;
+    var x = activeBtn.offsetLeft;
+    if (w > 0) {
+      thumb.style.width = w + "px";
+      thumb.style.transform = "translate3d(" + x + "px, 0, 0)";
+    }
+  }
+  window.__AMZSSA_SYNC_SEG_THUMBS__ = function () {
+    document.querySelectorAll(".amzssa-theme-seg, .amzssa-quality-seg").forEach(syncSlidingSegThumb);
+  };
+  if (!window.__AMZSSA_SEG_RESIZE_BOUND__) {
+    window.__AMZSSA_SEG_RESIZE_BOUND__ = true;
+    window.addEventListener("resize", function () {
+      window.requestAnimationFrame(window.__AMZSSA_SYNC_SEG_THUMBS__);
+    });
+  }
+
   function syncThemeControlsUI(activeTheme) {
     document.querySelectorAll("[data-amzssa-theme-btn]").forEach(function (btn) {
       var t = btn.getAttribute("data-amzssa-theme-btn");
@@ -153,6 +182,9 @@
         btn.classList.toggle("active", isAct);
       }
       btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+    });
+    window.requestAnimationFrame(function () {
+      document.querySelectorAll(".amzssa-theme-seg").forEach(syncSlidingSegThumb);
     });
   }
 
@@ -172,6 +204,12 @@
         btn.classList.toggle("active", isAct);
       }
       btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+    });
+    document.querySelectorAll(".amzssa-quality-seg").forEach(function (seg) {
+      seg.classList.toggle("is-pro-active", clean === "pro");
+    });
+    window.requestAnimationFrame(function () {
+      document.querySelectorAll(".amzssa-quality-seg").forEach(syncSlidingSegThumb);
     });
   }
 
@@ -468,6 +506,7 @@
       if (el.parentNode) el.remove();
     }, durationMs || 4200);
   }
+  window.__AMZSSA_SHOW_TOAST__ = showToast;
 
   // =========================================================================
   // 1. 预置 3 条卖家互助团标准主推沙发/家居单品节点流水线（直接写入原生 IndexedDB canvas_store）
@@ -2359,7 +2398,7 @@
       })
       .join("");
     var boxBtns = AMZSSA_BOX_PRESETS.map(function (b) {
-      return '<button type="button" class="amzssa-dim-chip" data-box-preset="' + b.id + '" style="font-size:11px;padding:3px 8px;">📦 ' + b.label + "</button>";
+      return '<button type="button" class="amzssa-dim-chip" data-box-preset="' + b.id + '" style="font-size:12px;padding:3px 8px;">📦 ' + b.label + "</button>";
     }).join("");
 
     return (
@@ -2385,7 +2424,7 @@
       '    <div class="amzssa-dim-num-field"><label id="' + prefix + '-lbl-h">成品高/厚 H (cm)</label><input type="number" step="0.5" min="0" id="' + prefix + '-dim-h" placeholder="如 78 或 25" /></div>' +
       "  </div>" +
       '  <div class="amzssa-dim-subbar">' +
-      '    <span style="font-size:11.5px;font-weight:700;opacity:.86;">📦 产品开箱外箱 / 真空卷尺寸（做开箱视频/箱体对比时选填）：</span>' +
+      '    <span style="font-size:12px;font-weight:700;opacity:.86;">📦 产品开箱外箱 / 真空卷尺寸（做开箱视频/箱体对比时选填）：</span>' +
       '    <div style="display:flex;flex-wrap:wrap;gap:5px;">' + boxBtns + "</div>" +
       "  </div>" +
       '  <div class="amzssa-dim-grid" style="margin-top:6px;">' +
@@ -2687,14 +2726,14 @@
       '      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;flex-wrap:wrap;">' +
       '        <span class="amzssa-drop-badge" style="margin:0;">🎨 面料 / 颜色色卡图（支持批量多张）</span>' +
       '        <div style="display:flex;align-items:center;gap:6px;">' +
-      '          <span style="font-size:11px;opacity:.72;" id="' + prefix + '-swatch-count">已添加 0 色</span>' +
+      '          <span style="font-size:12px;opacity:.72;" id="' + prefix + '-swatch-count">已添加 0 色</span>' +
       '          <button type="button" class="amzssa-mini-clear" id="' + prefix + '-swatch-clear" style="display:none;">× 清空</button>' +
       "        </div>" +
       "      </div>" +
-      '      <div style="font-size:11px;opacity:.75;margin-top:4px;" id="' + prefix + '-swatch-hint">传 1 张精准锁单色；<b>批量传 2~8 张色卡</b>可一次性输出【同一客厅、不同面料颜色】全套变体图！</div>' +
+      '      <div style="font-size:12px;opacity:.75;margin-top:4px;" id="' + prefix + '-swatch-hint">传 1 张精准锁单色；<b>批量传 2~8 张色卡</b>可一次性输出【同一客厅、不同面料颜色】全套变体图！</div>' +
       '      <div style="display:flex;gap:6px;width:100%;margin-top:6px;align-items:center;">' +
       '        <div id="' + prefix + '-swatch-paste-host" style="flex:1;min-width:0;"></div>' +
-      '        <button type="button" class="amzssa-action-btn" id="' + prefix + '-swatch-add" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;">＋ 批量选色卡</button>' +
+      '        <button type="button" class="amzssa-action-btn" id="' + prefix + '-swatch-add" style="padding:5px 9px;font-size:12px;white-space:nowrap;">＋ 批量选色卡</button>' +
       "      </div>" +
       '      <input type="file" id="' + prefix + '-swatch-file" accept="image/*" multiple style="display:none" />' +
       '      <div class="amzssa-swatch-chips" id="' + prefix + '-swatch-chips"></div>' +
@@ -2703,7 +2742,7 @@
       '    <div class="amzssa-prop-card" id="' + prefix + '-prop-card">' +
       '      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
       '        <span class="amzssa-drop-badge" style="margin:0;">🖼️ 替换软装图（最多 12 张 · 共支持 14 图）</span>' +
-      '        <span style="font-size:11px;opacity:.68;" id="' + prefix + '-prop-count">已添加 0 张</span>' +
+      '        <span style="font-size:12px;opacity:.68;" id="' + prefix + '-prop-count">已添加 0 张</span>' +
       "      </div>" +
       '      <div class="amzssa-prop-controls">' +
       '        <select id="' + prefix + '-prop-cat" class="amzssa-select" style="padding:5px 8px;font-size:12px;">' + optionsHtml + "</select>" +
@@ -3055,8 +3094,8 @@
           '    <span class="amzssa-bv-name">#' + (it.idx + 1) + " " + escB(it.label) + "</span>" +
           "  </div>" +
           '  <div style="display:flex;gap:5px;flex-shrink:0;">' +
-          '    <button type="button" class="amzssa-action-btn" data-act="retry" style="padding:3px 7px;font-size:11px;"' + (it.status === "running" ? " disabled" : "") + ">🔄 重出</button>" +
-          (it.resultUrl ? '    <button type="button" class="amzssa-action-btn primary" data-act="dl" style="padding:3px 7px;font-size:11px;">⬇️</button>' : "") +
+          '    <button type="button" class="amzssa-action-btn" data-act="retry" style="padding:3px 7px;font-size:12px;"' + (it.status === "running" ? " disabled" : "") + ">🔄 重出</button>" +
+          (it.resultUrl ? '    <button type="button" class="amzssa-action-btn primary" data-act="dl" style="padding:3px 7px;font-size:12px;">⬇️</button>' : "") +
           "  </div>" +
           "</div>";
         var retryBtn = card.querySelector('[data-act="retry"]');
@@ -3253,7 +3292,7 @@
       '  <div class="amzssa-dropzone active-paste" id="amzssa-csb-drop" style="padding:12px;margin-bottom:10px;">' +
       '    <div style="display:flex;justify-content:space-between;width:100%;align-items:center;margin-bottom:6px;">' +
       '      <span class="amzssa-drop-badge" style="margin:0;">🎨 批量面料色卡（1~8 色）</span>' +
-      '      <span style="font-size:11.5px;opacity:.75;" id="amzssa-csb-count">已添加 0 色</span>' +
+      '      <span style="font-size:12px;opacity:.75;" id="amzssa-csb-count">已添加 0 色</span>' +
       "    </div>" +
       '    <div id="amzssa-csb-paste-host" style="width:100%;margin-bottom:6px;"></div>' +
       '    <button type="button" class="amzssa-inline-pick-btn" id="amzssa-csb-pick">📁 批量选择电脑色卡图（可多选）</button>' +
@@ -3431,7 +3470,7 @@
       '  <div class="amzssa-dropzone active-paste" id="amzssa-mp-drop" style="padding:12px;margin-bottom:10px;">' +
       '    <div style="display:flex;justify-content:space-between;width:100%;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">' +
       '      <span class="amzssa-drop-badge" style="margin:0;">🛋️ 上传多款沙发实拍图（推荐 2～6 款 · 自动抠图保留原样）</span>' +
-      '      <span style="font-size:11.5px;opacity:.75;" id="amzssa-mp-count">已添加 0 款沙发</span>' +
+      '      <span style="font-size:12px;opacity:.75;" id="amzssa-mp-count">已添加 0 款沙发</span>' +
       "    </div>" +
       '    <div style="display:flex;gap:8px;width:100%;align-items:center;flex-wrap:wrap;">' +
       '      <div id="amzssa-mp-paste-host" style="flex:1;min-width:240px;"></div>' +
@@ -3478,7 +3517,7 @@
       '        <input id="amzssa-mp-points" class="amzssa-input" placeholder="如：Vacuum-Packed Product Unboxing & Lifestyle, 30D High-Resilience Foam, Zero Assembly" />' +
       "      </div>" +
       "    </div>" +
-      '    <div id="amzssa-mp-style-note" style="font-size:11.5px;color:var(--amzssa-text-emerald);display:none;margin-top:4px;"></div>' +
+      '    <div id="amzssa-mp-style-note" style="font-size:12px;color:var(--amzssa-text-emerald);display:none;margin-top:4px;"></div>' +
       "  </div>" +
       '  <div class="amzssa-action-row" style="margin-top:10px;">' +
       '    <button type="button" class="amzssa-action-btn primary" id="amzssa-mp-generate">⚡ 一键自动抠图融合 · 生成多款沙发组合宣传海报</button>' +
@@ -4259,7 +4298,7 @@
           '    <span>⚡ 已检测到当前画布里有现成素材（' +
           [canvasMainNode ? "产品图" : "", canvasSceneNode ? "场景参考图" : "", canvasSwatchNodes.length ? ("面料色卡×" + canvasSwatchNodes.length) : "", canvasPropNodes.length ? ("替换软装×" + canvasPropNodes.length) : ""].filter(Boolean).join(" + ") +
           "），点右侧可一键带入免重复上传：</span>" +
-          '    <button type="button" class="amzssa-action-btn accent" id="amzssa-ac-import-canvas" style="padding:4px 11px;font-size:11.5px;">⚡ 一键带入当前画布素材</button>' +
+          '    <button type="button" class="amzssa-action-btn accent" id="amzssa-ac-import-canvas" style="padding:4px 11px;font-size:12px;">⚡ 一键带入当前画布素材</button>' +
           "  </div>"
         : "") +
 
@@ -4270,7 +4309,7 @@
       "      先选<b>① 统一总风格</b>（如现代极简风），再上传产品的 <b>2～6 张不同角度图</b>：每张角度卡均可独立选<b>摆放空间（如正面放客厅主位、侧面放落地窗边角落）</b>并可单独上传/粘贴<b>该角度的空间视角参考图</b>，彻底告别透视畸变！同时支持批量 1～8 色卡。" +
       "    </div>" +
       '    <div style="margin-bottom:9px;">' +
-      '      <div style="font-size:11.5px;opacity:.82;margin-bottom:5px;font-weight:600;">🎨 ① 锁定全套统一总风格（即使上传了不同装修风格的视角参考图，也会强制重绘墙面/地板/窗帘/软装为本总风格）：</div>' +
+      '      <div style="font-size:12px;opacity:.82;margin-bottom:5px;font-weight:600;">🎨 ① 锁定全套统一总风格（即使上传了不同装修风格的视角参考图，也会强制重绘墙面/地板/窗帘/软装为本总风格）：</div>' +
       '      <div class="amzssa-ang-style-bar" id="amzssa-ang-style-bar">' + masterStyleChipsHtml + "</div>" +
       '      <div class="amzssa-ref-mode-bar" id="amzssa-ang-ref-mode-bar">' +
       '        <button type="button" class="amzssa-ref-mode-btn active" data-ref-mode="restyle_to_master">🔒 强锁上方总风格 · 参考图仅借空间透视与摆位（彻底换掉参考图原装修风格 · 推荐）</button>' +
@@ -4281,8 +4320,8 @@
       '      <div style="display:flex;justify-content:space-between;width:100%;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">' +
       '        <span class="amzssa-drop-badge" style="margin:0;">📐 ② 上传同一产品的 2～6 张不同角度图（每张可单配空间视角与参考图）</span>' +
       '        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-      '          <button type="button" class="amzssa-inline-pick-btn" id="amzssa-ang-auto-zones" style="margin:0;padding:3px 9px;font-size:11px;" title="自动把角度#1设为客厅主位、其余斜侧/侧面设为落地窗边角落">✨ 一键设「正面客厅+侧面窗边」</button>' +
-      '          <span style="font-size:11.5px;opacity:.75;" id="amzssa-ang-count">已添加 0 个角度</span>' +
+      '          <button type="button" class="amzssa-inline-pick-btn" id="amzssa-ang-auto-zones" style="margin:0;padding:3px 9px;font-size:12px;" title="自动把角度#1设为客厅主位、其余斜侧/侧面设为落地窗边角落">✨ 一键设「正面客厅+侧面窗边」</button>' +
+      '          <span style="font-size:12px;opacity:.75;" id="amzssa-ang-count">已添加 0 个角度</span>' +
       "        </div>" +
       "      </div>" +
       '      <div style="display:flex;gap:8px;width:100%;align-items:center;flex-wrap:wrap;">' +
@@ -4305,7 +4344,7 @@
       '      <div class="amzssa-dropzone" id="amzssa-ang-swatch-drop" style="padding:10px;min-height:86px;">' +
       '        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
       '          <span class="amzssa-drop-badge" style="margin:0;">🎨 面料色卡（可选 1～8 张多色卡 · 留空保持原色）</span>' +
-      '          <span style="font-size:11px;opacity:.75;" id="amzssa-ang-swatch-count">已加 0 色（原色）</span>' +
+      '          <span style="font-size:12px;opacity:.75;" id="amzssa-ang-swatch-count">已加 0 色（原色）</span>' +
       "        </div>" +
       '        <div style="display:flex;gap:6px;width:100%;align-items:center;flex-wrap:wrap;">' +
       '          <div id="amzssa-ang-swatch-paste" style="flex:1;min-width:150px;"></div>' +
@@ -4319,11 +4358,11 @@
       '    <div class="amzssa-dropzone" id="amzssa-ang-prop-drop" style="padding:10px;margin-bottom:8px;">' +
       '      <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">' +
       '        <span class="amzssa-drop-badge" style="margin:0;">🖼️ 替换/指定软装板块（可选 1～6 件：茶几 / 地毯 / 挂画 / 落地灯 / 绿植 / 抱枕 / 床头柜）</span>' +
-      '        <span style="font-size:11px;opacity:.75;" id="amzssa-ang-prop-count">已加 0 件软装</span>' +
+      '        <span style="font-size:12px;opacity:.75;" id="amzssa-ang-prop-count">已加 0 件软装</span>' +
       "      </div>" +
       '      <div class="amzssa-ac-prop-bar">' +
-      '        <select id="amzssa-ang-prop-cat" class="amzssa-select" style="width:auto;min-width:118px;padding:5px 8px;font-size:11.5px;">' + propCatOptionsHtml + "</select>" +
-      '        <input id="amzssa-ang-prop-custom" class="amzssa-input" style="display:none;width:130px;padding:5px 8px;font-size:11.5px;" placeholder="输入软装名（如落地镜）" />' +
+      '        <select id="amzssa-ang-prop-cat" class="amzssa-select" style="width:auto;min-width:118px;padding:5px 8px;font-size:12px;">' + propCatOptionsHtml + "</select>" +
+      '        <input id="amzssa-ang-prop-custom" class="amzssa-input" style="display:none;width:130px;padding:5px 8px;font-size:12px;" placeholder="输入软装名（如落地镜）" />' +
       '        <div id="amzssa-ang-prop-paste" style="flex:1;min-width:170px;"></div>' +
       '        <button type="button" class="amzssa-inline-pick-btn" id="amzssa-ang-prop-pick" style="margin:0;">📁 选软装图（可多选）</button>' +
       "      </div>" +
@@ -4332,13 +4371,13 @@
       "    </div>" +
       '    <div class="amzssa-rm-box" id="amzssa-ang-rm-box">' +
       '      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-      '        <span style="font-size:11.5px;font-weight:700;">🧹 去掉原场景不要的软装（可选 · 点选即彻底擦除）</span>' +
-      '        <span style="font-size:11px;opacity:.75;" id="amzssa-ang-rm-count">未选</span>' +
+      '        <span style="font-size:12px;font-weight:700;">🧹 去掉原场景不要的软装（可选 · 点选即彻底擦除）</span>' +
+      '        <span style="font-size:12px;opacity:.75;" id="amzssa-ang-rm-count">未选</span>' +
       "      </div>" +
       '      <div class="amzssa-rm-chip-bar" id="amzssa-ang-rm-chips">' + rmPresetChipsHtml + "</div>" +
-      '      <input id="amzssa-ang-rm-custom" class="amzssa-input" style="margin-top:6px;padding:5px 8px;font-size:11.5px;" placeholder="或手输要去掉的具体物体（如：右侧白色单人椅、墙上多余黑框画、角落台灯）" />' +
+      '      <input id="amzssa-ang-rm-custom" class="amzssa-input" style="margin-top:6px;padding:5px 8px;font-size:12px;" placeholder="或手输要去掉的具体物体（如：右侧白色单人椅、墙上多余黑框画、角落台灯）" />' +
       "    </div>" +
-      '    <div style="font-size:11.5px;opacity:.78;margin-bottom:5px;">✨ 或叠加 9 大北美高转化独立站细分场景气氛（可选）：</div>' +
+      '    <div style="font-size:12px;opacity:.78;margin-bottom:5px;">✨ 或叠加 9 大北美高转化独立站细分场景气氛（可选）：</div>' +
       '    <div class="amzssa-ac-scene-strip" id="amzssa-ang-scene-strip">' + sceneChipsHtml + "</div>" +
       '    <div class="amzssa-form-grid" style="margin-top:8px;margin-bottom:10px;">' +
       '      <div class="amzssa-field" style="margin-bottom:0;">' +
@@ -4375,16 +4414,16 @@
       '    <div style="font-size:12.5px;opacity:.84;line-height:1.6;margin-bottom:8px;">' +
       "      把<b>单人沙发 + 双人沙发 / 三人沙发 / 同款脚踏</b>等多件单品自然放进<b>同一个真实客厅实景</b>（纯实拍零海报文字，AI 严格锁定各件座位数与相对宽度比例），并支持<b>批量上传 1～8 张面料色卡</b>一次性生成同客厅全套多颜色组合实景！" +
       "    </div>" +
-      '    <div style="font-size:11.5px;opacity:.8;margin-bottom:5px;font-weight:600;">① 选择组合类型（自动匹配每件尺寸比例与客厅摆放方式）：</div>' +
+      '    <div style="font-size:12px;opacity:.8;margin-bottom:5px;font-weight:600;">① 选择组合类型（自动匹配每件尺寸比例与客厅摆放方式）：</div>' +
       '    <div class="amzssa-ac-preset-bar" id="amzssa-cmb-preset-bar">' + comboPresetHtml + "</div>" +
       '    <div style="margin-top:8px;">' +
-      '      <div style="font-size:11.5px;opacity:.82;margin-bottom:5px;font-weight:600;">🎨 锁定组合客厅总风格（选具体风格后，即使上传了旧装修参考图也会只借透视并重绘为新总风格）：</div>' +
+      '      <div style="font-size:12px;opacity:.82;margin-bottom:5px;font-weight:600;">🎨 锁定组合客厅总风格（选具体风格后，即使上传了旧装修参考图也会只借透视并重绘为新总风格）：</div>' +
       '      <div class="amzssa-ang-style-bar" id="amzssa-cmb-style-bar">' + cmbMasterStyleChipsHtml + "</div>" +
       "    </div>" +
       '    <div class="amzssa-dropzone active-paste" id="amzssa-cmb-drop" style="padding:11px;margin:8px 0 10px;">' +
       '      <div style="display:flex;justify-content:space-between;width:100%;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">' +
       '        <span class="amzssa-drop-badge" style="margin:0;">🛋️ ② 上传组合内的 2～6 件单品图（每张可指定单人/双人/三人/脚踏）</span>' +
-      '        <span style="font-size:11.5px;opacity:.75;" id="amzssa-cmb-count">已添加 0 件产品</span>' +
+      '        <span style="font-size:12px;opacity:.75;" id="amzssa-cmb-count">已添加 0 件产品</span>' +
       "      </div>" +
       '      <div style="display:flex;gap:8px;width:100%;align-items:center;flex-wrap:wrap;">' +
       '        <div id="amzssa-cmb-paste-host" style="flex:1;min-width:220px;"></div>' +
@@ -4406,7 +4445,7 @@
       '      <div class="amzssa-dropzone" id="amzssa-cmb-swatch-drop" style="padding:10px;min-height:86px;">' +
       '        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
       '          <span class="amzssa-drop-badge" style="margin:0;">🎨 套组面料色卡（可选 1～8 张多色卡 · 留空各自保原色）</span>' +
-      '          <span style="font-size:11px;opacity:.75;" id="amzssa-cmb-swatch-count">已加 0 色（原色）</span>' +
+      '          <span style="font-size:12px;opacity:.75;" id="amzssa-cmb-swatch-count">已加 0 色（原色）</span>' +
       "        </div>" +
       '        <div style="display:flex;gap:6px;width:100%;align-items:center;flex-wrap:wrap;">' +
       '          <div id="amzssa-cmb-swatch-paste" style="flex:1;min-width:150px;"></div>' +
@@ -4420,11 +4459,11 @@
       '    <div class="amzssa-dropzone" id="amzssa-cmb-prop-drop" style="padding:10px;margin-bottom:8px;">' +
       '      <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">' +
       '        <span class="amzssa-drop-badge" style="margin:0;">🖼️ 替换客厅软装板块（可选 1～6 件：茶几 / 地毯 / 挂画 / 落地灯 / 绿植 / 抱枕等）</span>' +
-      '        <span style="font-size:11px;opacity:.75;" id="amzssa-cmb-prop-count">已加 0 件软装</span>' +
+      '        <span style="font-size:12px;opacity:.75;" id="amzssa-cmb-prop-count">已加 0 件软装</span>' +
       "      </div>" +
       '      <div class="amzssa-ac-prop-bar">' +
-      '        <select id="amzssa-cmb-prop-cat" class="amzssa-select" style="width:auto;min-width:118px;padding:5px 8px;font-size:11.5px;">' + propCatOptionsHtml + "</select>" +
-      '        <input id="amzssa-cmb-prop-custom" class="amzssa-input" style="display:none;width:130px;padding:5px 8px;font-size:11.5px;" placeholder="输入软装名（如边柜）" />' +
+      '        <select id="amzssa-cmb-prop-cat" class="amzssa-select" style="width:auto;min-width:118px;padding:5px 8px;font-size:12px;">' + propCatOptionsHtml + "</select>" +
+      '        <input id="amzssa-cmb-prop-custom" class="amzssa-input" style="display:none;width:130px;padding:5px 8px;font-size:12px;" placeholder="输入软装名（如边柜）" />' +
       '        <div id="amzssa-cmb-prop-paste" style="flex:1;min-width:170px;"></div>' +
       '        <button type="button" class="amzssa-inline-pick-btn" id="amzssa-cmb-prop-pick" style="margin:0;">📁 选软装图（可多选）</button>' +
       "      </div>" +
@@ -4433,13 +4472,13 @@
       "    </div>" +
       '    <div class="amzssa-rm-box" id="amzssa-cmb-rm-box">' +
       '      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-      '        <span style="font-size:11.5px;font-weight:700;">🧹 去掉原场景不要的软装（可选 · 点选即彻底擦除）</span>' +
-      '        <span style="font-size:11px;opacity:.75;" id="amzssa-cmb-rm-count">未选</span>' +
+      '        <span style="font-size:12px;font-weight:700;">🧹 去掉原场景不要的软装（可选 · 点选即彻底擦除）</span>' +
+      '        <span style="font-size:12px;opacity:.75;" id="amzssa-cmb-rm-count">未选</span>' +
       "      </div>" +
       '      <div class="amzssa-rm-chip-bar" id="amzssa-cmb-rm-chips">' + rmPresetChipsHtml + "</div>" +
-      '      <input id="amzssa-cmb-rm-custom" class="amzssa-input" style="margin-top:6px;padding:5px 8px;font-size:11.5px;" placeholder="或手输要去掉的具体物体（如：原茶几、窗边落地灯、多余单椅）" />' +
+      '      <input id="amzssa-cmb-rm-custom" class="amzssa-input" style="margin-top:6px;padding:5px 8px;font-size:12px;" placeholder="或手输要去掉的具体物体（如：原茶几、窗边落地灯、多余单椅）" />' +
       "    </div>" +
-      '    <div style="font-size:11.5px;opacity:.78;margin-bottom:5px;">✨ 或点选内置北美客厅场景（未上传自定义场景图时生效）：</div>' +
+      '    <div style="font-size:12px;opacity:.78;margin-bottom:5px;">✨ 或点选内置北美客厅场景（未上传自定义场景图时生效）：</div>' +
       '    <div class="amzssa-ac-scene-strip" id="amzssa-cmb-scene-strip">' + sceneChipsHtml + "</div>" +
       '    <div class="amzssa-form-grid" style="margin-top:8px;margin-bottom:8px;">' +
       '      <div class="amzssa-field" style="margin-bottom:0;">' +
@@ -4680,8 +4719,8 @@
       container.style.gap = "8px";
       container.innerHTML =
         '<img src="' + escAC(dataUrl) + '" style="width:52px;height:40px;object-fit:cover;border-radius:6px;border:1px solid rgba(245,158,11,.45);background:#fff;" />' +
-        '<span style="font-size:11.5px;color:var(--amzssa-text-emerald);flex:1;">✅ 已载入参考图</span>' +
-        '<button type="button" class="amzssa-action-btn" data-clr="1" style="padding:2px 8px;font-size:11px;">移除</button>';
+        '<span style="font-size:12px;color:var(--amzssa-text-emerald);flex:1;">✅ 已载入参考图</span>' +
+        '<button type="button" class="amzssa-action-btn" data-clr="1" style="padding:2px 8px;font-size:12px;">移除</button>';
       container.querySelector('[data-clr="1"]').addEventListener("click", function (ev) {
         ev.stopPropagation();
         onClear();
@@ -5418,8 +5457,8 @@
           '    <span class="amzssa-bv-name" title="' + escAC(cardTitle) + '">' + escAC(cardTitle) + "</span>" +
           "  </div>" +
           '  <div style="display:flex;gap:5px;flex-shrink:0;">' +
-          '    <button type="button" class="amzssa-action-btn" data-act="retry" style="padding:3px 7px;font-size:11px;"' + (task.status === "running" ? " disabled" : "") + ">🔄 重出</button>" +
-          (task.resultUrl ? '    <button type="button" class="amzssa-action-btn primary" data-act="dl" style="padding:3px 7px;font-size:11px;">⬇️</button>' : "") +
+          '    <button type="button" class="amzssa-action-btn" data-act="retry" style="padding:3px 7px;font-size:12px;"' + (task.status === "running" ? " disabled" : "") + ">🔄 重出</button>" +
+          (task.resultUrl ? '    <button type="button" class="amzssa-action-btn primary" data-act="dl" style="padding:3px 7px;font-size:12px;">⬇️</button>' : "") +
           "  </div>" +
           "</div>";
         card.querySelector('[data-act="retry"]').addEventListener("click", function () { runAngTask(task); });
@@ -5990,8 +6029,8 @@
           '    <span class="amzssa-bv-name" title="' + escAC(task.label) + '">' + escAC(task.label) + "</span>" +
           "  </div>" +
           '  <div style="display:flex;gap:5px;flex-shrink:0;">' +
-          '    <button type="button" class="amzssa-action-btn" data-act="retry" style="padding:3px 7px;font-size:11px;"' + (task.status === "running" ? " disabled" : "") + ">🔄 重出</button>" +
-          (task.resultUrl ? '    <button type="button" class="amzssa-action-btn primary" data-act="dl" style="padding:3px 7px;font-size:11px;">⬇️</button>' : "") +
+          '    <button type="button" class="amzssa-action-btn" data-act="retry" style="padding:3px 7px;font-size:12px;"' + (task.status === "running" ? " disabled" : "") + ">🔄 重出</button>" +
+          (task.resultUrl ? '    <button type="button" class="amzssa-action-btn primary" data-act="dl" style="padding:3px 7px;font-size:12px;">⬇️</button>' : "") +
           "  </div>" +
           "</div>";
         card.querySelector('[data-act="retry"]').addEventListener("click", function () { runComboTask(task); });
@@ -7170,11 +7209,11 @@
         "</div>" +
         '<div class="amzssa-pl-meta">' +
         '  <div class="amzssa-bv-name" style="font-weight:700;font-size:12.5px;color:var(--amzssa-ink-1);">2K 锁原图面料成品 · ' + item.width + "×" + item.height + "</div>" +
-        '  <div class="amzssa-tabular" style="font-size:11px;color:var(--amzssa-ink-2);margin-top:2px;">100% 原图织纹锁定 · 融光 ' + Math.round((item.relightStrength || 0) * 100) + "% · 轮廓吻合 " + iouPct + " · " + (item.model || "2K Pro") + "</div>" +
+        '  <div class="amzssa-tabular" style="font-size:12px;color:var(--amzssa-ink-2);margin-top:2px;">100% 原图织纹锁定 · 融光 ' + Math.round((item.relightStrength || 0) * 100) + "% · 轮廓吻合 " + iouPct + " · " + (item.model || "2K Pro") + "</div>" +
         '  <div class="amzssa-pl-card-actions">' +
-        '    <button type="button" class="amzssa-action-btn primary" data-pl-act="dl" style="padding:5px 10px;font-size:11.5px;">下载 2K 原图</button>' +
-        (inCanvas ? '    <button type="button" class="amzssa-action-btn" data-pl-act="canvas" style="padding:5px 10px;font-size:11.5px;">插入当前画布</button>' : "") +
-        '    <button type="button" class="amzssa-action-btn" data-pl-act="asset" style="padding:5px 10px;font-size:11.5px;">存到我的资产</button>' +
+        '    <button type="button" class="amzssa-action-btn primary" data-pl-act="dl" style="padding:5px 10px;font-size:12px;">下载 2K 原图</button>' +
+        (inCanvas ? '    <button type="button" class="amzssa-action-btn" data-pl-act="canvas" style="padding:5px 10px;font-size:12px;">插入当前画布</button>' : "") +
+        '    <button type="button" class="amzssa-action-btn" data-pl-act="asset" style="padding:5px 10px;font-size:12px;">存到我的资产</button>' +
         "  </div>" +
         "</div>";
 
@@ -7785,7 +7824,7 @@
       '    <div style="font-weight:600;font-size:13px;">免下载直接粘贴微信/网页原图，或点下方选本地文件</div>' +
       '    <div id="amzssa-cln-paste-host" style="width:100%;max-width:520px;margin:8px auto 4px;"></div>' +
       '    <button type="button" class="amzssa-inline-pick-btn" id="amzssa-cln-pick">📁 从电脑选择图片</button>' +
-      '    <div style="font-size:11px;opacity:.65;margin-top:4px;">小提示：若展厅旁边紧挨别的沙发，先花 2 秒粗裁出目标沙发效果更稳</div>' +
+      '    <div style="font-size:12px;opacity:.65;margin-top:4px;">小提示：若展厅旁边紧挨别的沙发，先花 2 秒粗裁出目标沙发效果更稳</div>' +
       '    <input type="file" id="amzssa-cln-file" accept="image/*" style="display:none" />' +
       '    <img id="amzssa-cln-preview" class="amzssa-preview-media" style="display:none" />' +
       "  </div>" +
@@ -7997,11 +8036,11 @@
             '  <img src="' + data.dataUrl + '" style="width:128px;height:128px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--amzssa-border);flex-shrink:0;" alt="2K纯白底" />' +
             '  <div style="flex:1;min-width:0;">' +
             '    <div style="font-weight:700;font-size:13px;color:var(--amzssa-craft-ink);">2K 纯白底 #FFFFFF 成品（100% 锁死原图面料，0 重画）</div>' +
-            '    <div class="amzssa-tabular" style="font-size:11.5px;color:var(--amzssa-ink-2);margin:4px 0 8px;">分辨率 ' + data.width + "×" + data.height + " · 若表面有吊牌/花抱枕挡住沙发，请改点左侧「AI 去吊牌抱枕洗白底」</div>" +
+            '    <div class="amzssa-tabular" style="font-size:12px;color:var(--amzssa-ink-2);margin:4px 0 8px;">分辨率 ' + data.width + "×" + data.height + " · 若表面有吊牌/花抱枕挡住沙发，请改点左侧「AI 去吊牌抱枕洗白底」</div>" +
             '    <div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            '      <button type="button" class="amzssa-action-btn primary" id="amzssa-cln-wb-dl" style="padding:5px 11px;font-size:11.5px;">下载 2K 纯白底</button>' +
-            '      <button type="button" class="amzssa-action-btn" id="amzssa-cln-wb-asset" style="padding:5px 11px;font-size:11.5px;">存到我的资产</button>' +
-            (inCanvasNow ? '      <button type="button" class="amzssa-action-btn" id="amzssa-cln-wb-canvas" style="padding:5px 11px;font-size:11.5px;">插入当前画布</button>' : "") +
+            '      <button type="button" class="amzssa-action-btn primary" id="amzssa-cln-wb-dl" style="padding:5px 11px;font-size:12px;">下载 2K 纯白底</button>' +
+            '      <button type="button" class="amzssa-action-btn" id="amzssa-cln-wb-asset" style="padding:5px 11px;font-size:12px;">存到我的资产</button>' +
+            (inCanvasNow ? '      <button type="button" class="amzssa-action-btn" id="amzssa-cln-wb-canvas" style="padding:5px 11px;font-size:12px;">插入当前画布</button>' : "") +
             "    </div>" +
             "  </div>" +
             "</div>";
@@ -8346,7 +8385,7 @@
       '      <div class="amzssa-dropzone" id="amzssa-vv-drop-vid">' +
       '        <span class="amzssa-drop-badge">① TikTok / FB / Amazon 爆款短视频（必选）</span>' +
       '        <div style="font-weight:600;font-size:12px;">点击或拖入爆款 MP4 / MOV / WebM（建议 60 秒内）</div>' +
-      '        <div style="font-size:11px;opacity:.65;margin-top:3px;" id="amzssa-vv-vid-name">主机 FFmpeg 自动抽帧 + AI 逐镜拆解镜头语言</div>' +
+      '        <div style="font-size:12px;opacity:.65;margin-top:3px;" id="amzssa-vv-vid-name">主机 FFmpeg 自动抽帧 + AI 逐镜拆解镜头语言</div>' +
       '        <input type="file" id="amzssa-vv-file-vid" accept="video/mp4,video/quicktime,video/webm,video/*" style="display:none" />' +
       '        <video id="amzssa-vv-prev-vid" class="amzssa-preview-media" controls muted style="display:none;max-height:150px;"></video>' +
       "      </div>" +
@@ -8373,13 +8412,13 @@
       '        <input id="amzssa-vv-scene-note" class="amzssa-input" style="padding:6px 10px;font-size:12px;" placeholder="可选：补充场景要求（如 暖木地板现代客厅）" />' +
       '        <input type="file" id="amzssa-vv-file-scene" accept="image/*" style="display:none" />' +
       "      </div>" +
-      '      <div style="font-size:11px;opacity:.76;margin-top:7px;">🏛️ 或免找图，直接一键点选卖家互助团高转化独立站实拍场景（只扒原片镜头动作与节奏，全片房间场景改用你选的图）：</div>' +
+      '      <div style="font-size:12px;opacity:.76;margin-top:7px;">🏛️ 或免找图，直接一键点选卖家互助团高转化独立站实拍场景（只扒原片镜头动作与节奏，全片房间场景改用你选的图）：</div>' +
       '      <div class="amzssa-scene-preset-strip" id="amzssa-vv-scene-presets"></div>' +
       '      <div class="amzssa-scene-preview-row" id="amzssa-vv-scene-prev-row" style="display:none;">' +
       '        <img id="amzssa-vv-prev-scene" alt="target-scene" />' +
       '        <div style="min-width:0;flex:1;font-size:12px;line-height:1.5;">' +
       '          <div style="font-weight:700;color:var(--amzssa-text-emerald);" id="amzssa-vv-scene-status">✅ 已锁定目标场景参考图</div>' +
-      '          <div style="opacity:.78;font-size:11px;">拉片与生成画布时，AI 将保留原爆款视频的运镜与动作节奏，并将所有分镜画面场景 100% 切换至此图！</div>' +
+      '          <div style="opacity:.78;font-size:12px;">拉片与生成画布时，AI 将保留原爆款视频的运镜与动作节奏，并将所有分镜画面场景 100% 切换至此图！</div>' +
       "        </div>" +
       "      </div>" +
       "    </div>" +
@@ -8822,7 +8861,7 @@
               '<div class="amzssa-shot-card">' +
               "  <div>" +
               imgTag +
-              '    <div style="font-size:11px;opacity:.7;margin-top:4px;text-align:center;">分镜 ' +
+              '    <div style="font-size:12px;opacity:.7;margin-top:4px;text-align:center;">分镜 ' +
               escapeHtml(sh.shotIndex || i + 1) +
               " · " +
               escapeHtml(sh.timeRange || "") +
@@ -8930,9 +8969,9 @@
         row.innerHTML =
           "<span><b>分镜 " + (idx + 1) + "</b> · " + escapeHtml(clip.label) + "</span>" +
           '<div style="display:flex;gap:6px;">' +
-          '  <button type="button" class="amzssa-action-btn" style="padding:3px 8px;font-size:11px;" data-act="up">↑</button>' +
-          '  <button type="button" class="amzssa-action-btn" style="padding:3px 8px;font-size:11px;" data-act="down">↓</button>' +
-          '  <button type="button" class="amzssa-action-btn" style="padding:3px 8px;font-size:11px;" data-act="del">删除</button>' +
+          '  <button type="button" class="amzssa-action-btn" style="padding:3px 8px;font-size:12px;" data-act="up">↑</button>' +
+          '  <button type="button" class="amzssa-action-btn" style="padding:3px 8px;font-size:12px;" data-act="down">↓</button>' +
+          '  <button type="button" class="amzssa-action-btn" style="padding:3px 8px;font-size:12px;" data-act="del">删除</button>' +
           "</div>";
         row.querySelector('[data-act="up"]').addEventListener("click", function () {
           if (idx === 0) return;
@@ -9636,12 +9675,12 @@
       '        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
       '          <button type="button" class="amzssa-action-btn" id="amzssa-sku-import-xlsx-btn">导入 Excel 总表 (.xlsx)</button>' +
       '          <input type="file" id="amzssa-sku-xlsx-file" accept=".xlsx" style="display:none" />' +
-      '          <span id="amzssa-sku-xlsx-status" style="font-size:11.5px;color:var(--amzssa-ink-2);"></span>' +
+      '          <span id="amzssa-sku-xlsx-status" style="font-size:12px;color:var(--amzssa-ink-2);"></span>' +
       "        </div>" +
       '        <div id="amzssa-sku-xlsx-wrap" style="display:none;">' +
-      '          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11px;">' +
+      '          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px;">' +
       '            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="amzssa-sku-xlsx-show-samples" checked /> 显示示例行</label>' +
-      '            <button type="button" class="amzssa-action-btn accent" id="amzssa-sku-xlsx-batch-create" style="padding:3px 9px;font-size:11px;">一键批量建档全部非示例行</button>' +
+      '            <button type="button" class="amzssa-action-btn accent" id="amzssa-sku-xlsx-batch-create" style="padding:3px 9px;font-size:12px;">一键批量建档全部非示例行</button>' +
       "          </div>" +
       '          <div class="amzssa-sku-xlsx-list" id="amzssa-sku-xlsx-list"></div>' +
       "        </div>" +
@@ -9655,7 +9694,7 @@
       '          <input type="file" id="amzssa-sku-folder-input" webkitdirectory directory multiple style="display:none" />' +
       '          <input type="file" id="amzssa-sku-files-input" accept="image/*,video/mp4,video/quicktime,video/webm,.mov,.mp4,.webm" multiple style="display:none" />' +
       "        </div>" +
-      '        <div id="amzssa-sku-drop-summary" style="font-size:11.5px;color:var(--amzssa-craft-ink);">提示：也可以直接把整个 SKU 文件夹从桌面拖进此虚线框</div>' +
+      '        <div id="amzssa-sku-drop-summary" style="font-size:12px;color:var(--amzssa-craft-ink);">提示：也可以直接把整个 SKU 文件夹从桌面拖进此虚线框</div>' +
       "      </div>" +
       "    </div>" +
 
@@ -9975,9 +10014,9 @@
             ? '<img src="' + escSku(uf.previewUrl) + '" alt="" />'
             : '<span class="amzssa-sku-chip">视频</span>') +
           '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + escSku(uf.name) + '">' + escSku(uf.name) + "</span>" +
-          '<select class="amzssa-sku-picker-angle" style="height:28px;font-size:11px;">' + optsHtml + "</select>" +
-          '<button type="button" class="amzssa-action-btn accent" data-assign="1" style="padding:3px 8px;font-size:11px;">归槽</button>' +
-          '<button type="button" class="amzssa-action-btn" data-drop="1" style="padding:3px 7px;font-size:11px;">×</button>';
+          '<select class="amzssa-sku-picker-angle" style="height:28px;font-size:12px;">' + optsHtml + "</select>" +
+          '<button type="button" class="amzssa-action-btn accent" data-assign="1" style="padding:3px 8px;font-size:12px;">归槽</button>' +
+          '<button type="button" class="amzssa-action-btn" data-drop="1" style="padding:3px 7px;font-size:12px;">×</button>';
         row.querySelector('[data-assign="1"]').addEventListener("click", function () {
           var targetSlot = row.querySelector("select").value;
           if (stageFileToSlot(targetSlot, uf.file)) {
@@ -10044,7 +10083,7 @@
 
         card.innerHTML =
           '<div class="amzssa-sku-slot-head"><span>' + escSku(def.short) + "</span>" +
-          (hasAny ? '<span style="color:var(--amzssa-craft-ink);font-size:10px;">' + (staged ? "新" : "✓") + "</span>" : "") +
+          (hasAny ? '<span style="color:var(--amzssa-craft-ink);font-size:12px;">' + (staged ? "新" : "✓") + "</span>" : "") +
           "</div>" +
           '<div class="amzssa-sku-slot-preview">' +
           previewInner +
@@ -10150,7 +10189,7 @@
           (row.isSample ? ' <span class="amzssa-sku-chip is-amber">示例</span>' : "") +
           " · " + escSku([row.subCategory, row.colorZh, row.fabricType, dimStr].filter(Boolean).join(" / ")) +
           "</div>" +
-          '<button type="button" class="amzssa-action-btn" data-fill-row="1" style="padding:3px 9px;font-size:11px;flex-shrink:0;">带入表单</button>';
+          '<button type="button" class="amzssa-action-btn" data-fill-row="1" style="padding:3px 9px;font-size:12px;flex-shrink:0;">带入表单</button>';
         el.querySelector('[data-fill-row="1"]').addEventListener("click", function () {
           fillFormFromData(row, null);
           showToast("已将 Excel 行【" + row.sku + "】五维参数与面料填满下方表单！", 3200);
@@ -12144,7 +12183,7 @@
       '      <button type="button" class="amzssa-inline-pick-btn" id="amzssa-char-pick" style="margin:0;">📁 上传独立模特/人物照</button>' +
       '      <input type="file" id="amzssa-char-file" accept="image/*" style="display:none" />' +
       "    </div>" +
-      '    <div id="amzssa-char-upload-note" style="font-size:11.5px;color:var(--amzssa-text-emerald);margin-top:5px;display:none;"></div>' +
+      '    <div id="amzssa-char-upload-note" style="font-size:12px;color:var(--amzssa-text-emerald);margin-top:5px;display:none;"></div>' +
       "  </div>" +
       '  <div id="amzssa-char-vision-badge" class="amzssa-char-vision-badge" style="display:' + (detectedDescZh ? "block" : "none") + ';">' +
       (detectedDescZh ? ("✨ AI 已自动提取定妆穿搭特征：" + escC(detectedDescZh)) : "") +
@@ -12855,7 +12894,7 @@
       '      <input type="checkbox" id="amzssa-ef-keep-person" checked />' +
       "      <span>😲 保留首帧人物并在尾帧呈现「瞪眼张嘴捂脸」夸张惊喜反应（爆款开箱钩子必勾 · 严禁把宽沙发在 9:16 挤成高方墩）</span>" +
       "    </label>" +
-      '    <div id="amzssa-ef-synth-status" style="font-size:11.5px;margin-top:6px;color:var(--amzssa-text-amber);display:none;"></div>' +
+      '    <div id="amzssa-ef-synth-status" style="font-size:12px;margin-top:6px;color:var(--amzssa-text-amber);display:none;"></div>' +
       "  </div>" +
       '  <div style="font-size:12px;font-weight:700;margin-bottom:6px;">📌 或点选当前画布里的一张图片设为尾帧（优先选同场景展开图，点白底母图将自动为您合成同客厅尾帧）：</div>' +
       '  <div class="amzssa-endframe-grid" id="amzssa-ef-grid"></div>' +
@@ -12933,15 +12972,15 @@
           ? '<img class="amzssa-endframe-thumb" src="' + escE(imgSrc) + '" alt="endframe" />'
           : '<div class="amzssa-endframe-thumb">待生图（点生成视频时会自动先出此图）</div>';
         var badgeHtml = isSameSceneGood
-          ? '<div style="font-size:10.5px;color:var(--amzssa-text-emerald);font-weight:700;">✅ 同场景推荐</div>'
+          ? '<div style="font-size:12px;color:var(--amzssa-text-emerald);font-weight:700;">✅ 同场景推荐</div>'
           : isRawMother
-            ? '<div style="font-size:10px;color:var(--amzssa-text-amber);font-weight:700;line-height:1.35;">⚠️ 白底/异画幅母图（点击自动合成同客厅 ' + curVidRatio + ' 尾帧防变形）</div>'
+            ? '<div style="font-size:12px;color:var(--amzssa-text-amber);font-weight:700;line-height:1.35;">⚠️ 白底/异画幅母图（点击自动合成同客厅 ' + curVidRatio + ' 尾帧防变形）</div>'
             : "";
         card.innerHTML =
           thumbHtml +
           '<div class="amzssa-endframe-title">' + escE(cand.title || cand.id) + "</div>" +
           badgeHtml +
-          (cand.id === curEndId ? '<div style="font-size:10.5px;color:var(--amzssa-text-emerald);font-weight:700;">✅ 当前已锁定尾帧</div>' : "") +
+          (cand.id === curEndId ? '<div style="font-size:12px;color:var(--amzssa-text-emerald);font-weight:700;">✅ 当前已锁定尾帧</div>' : "") +
           (isRawMother ? '<button type="button" class="amzssa-ef-raw-link" data-raw-bind="1">仅强制原图直连</button>' : "");
         card.addEventListener("click", function (ev) {
           if (ev.target && ev.target.closest && ev.target.closest("[data-raw-bind]")) {
@@ -13175,7 +13214,7 @@
         '  <input type="checkbox" value="' + escH(hb.id) + '"' + (hb.defaultOn ? " checked" : "") + " />" +
         '  <div><div style="font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>' + escH(hb.label) + "</span>" +
         (hb.badge ? '<span class="amzssa-phys-badge">' + escH(hb.badge) + "</span>" : "") +
-        '</div><div style="font-size:11px;opacity:.78;margin-top:2px;">' + escH(hb.desc) + "</div></div>" +
+        '</div><div style="font-size:12px;opacity:.78;margin-top:2px;">' + escH(hb.desc) + "</div></div>" +
         "</label>"
       );
     }).join("");
@@ -13201,7 +13240,7 @@
       '    <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--amzssa-craft-ink);margin:0;">' +
       '      <input type="checkbox" id="amzssa-hb-lock-char" checked /> 👤 同步锁死首帧人物长相与同款衣服（防止尾帧和视频里换人/换衣服）' +
       "    </label>" +
-      '    <button type="button" class="amzssa-action-btn" id="amzssa-hb-open-char" style="padding:3px 9px;font-size:11px;">去设全片定妆卡 →</button>' +
+      '    <button type="button" class="amzssa-action-btn" id="amzssa-hb-open-char" style="padding:3px 9px;font-size:12px;">去设全片定妆卡 →</button>' +
       "  </div>" +
       '  <div id="amzssa-hb-status" style="font-size:12px;color:var(--amzssa-text-amber);margin-bottom:8px;display:none;"></div>' +
       '  <div class="amzssa-action-row">' +
@@ -13848,7 +13887,7 @@
           buildInlineDimWidgetHtml("amzssa-tpl", { compact: true })
         : '  <div class="amzssa-dropzone active-paste" id="amzssa-tpl-drop" style="margin-bottom:12px;">' +
           '    <div style="font-size:13px;font-weight:700;color:var(--amzssa-text-amber);">📤 自家沙发或床垫母图（必选 · 支持免下载直接粘贴）</div>' +
-          '    <div style="font-size:11px;opacity:.7;margin-top:4px;" id="amzssa-tpl-file-hint">' +
+          '    <div style="font-size:12px;opacity:.7;margin-top:4px;" id="amzssa-tpl-file-hint">' +
           (prodDataUrl ? "✅ 已自动沿用刚才上传的自家产品图（" + esc(prodName || "当前SKU") + "），可直接点下方按钮继续套图，或粘贴/选新图" : "不用先下载！网页右键复制图片后直接粘进下方框，传 1 次本会话连续套多张场景免重复传！") +
           "    </div>" +
           '    <div id="amzssa-tpl-paste-host" style="width:100%;max-width:520px;margin:8px auto 4px;"></div>' +
@@ -14523,10 +14562,10 @@
     bar.id = "amzssa-video-logs-sync-bar";
     bar.style.cssText =
       "display:flex;gap:6px;align-items:center;margin-bottom:10px;padding:7px 9px;border-radius:10px;" +
-      "background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.32);font-size:11.5px;";
+      "background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.32);font-size:12px;";
     bar.innerHTML =
-      '<button type="button" id="amzssa-btn-sync-host-videos" class="amzssa-action-btn primary" style="flex:1;padding:4px 8px;font-size:11.5px;white-space:nowrap;">☁️ 同步主机历史视频</button>' +
-      '<button type="button" id="amzssa-btn-open-flow-from-logs" class="amzssa-action-btn" style="padding:4px 8px;font-size:11.5px;white-space:nowrap;" title="打开 120 条可搜索历史成片找回中心">队列/搜索</button>';
+      '<button type="button" id="amzssa-btn-sync-host-videos" class="amzssa-action-btn primary" style="flex:1;padding:4px 8px;font-size:12px;white-space:nowrap;">☁️ 同步主机历史视频</button>' +
+      '<button type="button" id="amzssa-btn-open-flow-from-logs" class="amzssa-action-btn" style="padding:4px 8px;font-size:12px;white-space:nowrap;" title="打开 120 条可搜索历史成片找回中心">队列/搜索</button>';
     var anchor = aside.querySelector(".space-y-3");
     if (anchor && anchor.parentNode === aside) {
       aside.insertBefore(bar, anchor);
@@ -14583,9 +14622,9 @@
       '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
       '    <div style="font-size:13.5px;font-weight:700;" id="amzssa-fq-recent-title">🎬 主机历史已生成 MP4 成片</div>' +
       '    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
-      '      <button type="button" class="amzssa-action-btn primary" data-fq-filter="clean" style="padding:4px 10px;font-size:11.5px;">🎬 完整成片</button>' +
-      '      <button type="button" class="amzssa-action-btn" data-fq-filter="today" style="padding:4px 10px;font-size:11.5px;">📅 今日生成</button>' +
-      '      <button type="button" class="amzssa-action-btn" data-fq-filter="all" style="padding:4px 10px;font-size:11.5px;">📂 全部（含分段）</button>' +
+      '      <button type="button" class="amzssa-action-btn primary" data-fq-filter="clean" style="padding:4px 10px;font-size:12px;">🎬 完整成片</button>' +
+      '      <button type="button" class="amzssa-action-btn" data-fq-filter="today" style="padding:4px 10px;font-size:12px;">📅 今日生成</button>' +
+      '      <button type="button" class="amzssa-action-btn" data-fq-filter="all" style="padding:4px 10px;font-size:12px;">📂 全部（含分段）</button>' +
       '      <input type="text" id="amzssa-fq-search" class="amzssa-input" placeholder="搜提示词 / scene-286..." style="width:200px;padding:4px 10px;font-size:12px;" />' +
       "    </div>" +
       "  </div>" +
@@ -14666,17 +14705,17 @@
         var sizeMb = ((v.bytes || 0) / (1024 * 1024)).toFixed(2);
         var badges = [];
         if (v.isStitched) {
-          badges.push('<span style="background:rgba(16,185,129,0.2);color:#10b981;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:700;">🎬 ' + escH(v.duration ? v.duration + "s 完整拼接" : "完整拼接") + "</span>");
+          badges.push('<span style="background:rgba(16,185,129,0.2);color:#10b981;padding:1px 6px;border-radius:6px;font-size:12px;font-weight:700;">🎬 ' + escH(v.duration ? v.duration + "s 完整拼接" : "完整拼接") + "</span>");
         } else if (v.segmentLabel) {
-          badges.push('<span style="background:rgba(148,163,184,0.2);color:var(--amzssa-ink-2);padding:1px 6px;border-radius:6px;font-size:10.5px;">' + escH(v.segmentLabel) + "</span>");
+          badges.push('<span style="background:rgba(148,163,184,0.2);color:var(--amzssa-ink-2);padding:1px 6px;border-radius:6px;font-size:12px;">' + escH(v.segmentLabel) + "</span>");
         } else if (v.duration) {
-          badges.push('<span style="background:rgba(245,158,11,0.16);color:var(--amzssa-text-amber);padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:700;">' + escH(v.duration + "s") + "</span>");
+          badges.push('<span style="background:rgba(245,158,11,0.16);color:var(--amzssa-text-amber);padding:1px 6px;border-radius:6px;font-size:12px;font-weight:700;">' + escH(v.duration + "s") + "</span>");
         }
         if (v.aspectRatio) {
-          badges.push('<span style="opacity:.75;font-size:10.5px;">' + escH(v.aspectRatio) + "</span>");
+          badges.push('<span style="opacity:.75;font-size:12px;">' + escH(v.aspectRatio) + "</span>");
         }
         var promptLine = v.promptPreview
-          ? '<div style="font-size:11px;opacity:.8;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" title="' + escH(v.prompt || v.promptPreview) + '">' + escH(v.promptPreview) + "</div>"
+          ? '<div style="font-size:12px;opacity:.8;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" title="' + escH(v.prompt || v.promptPreview) + '">' + escH(v.promptPreview) + "</div>"
           : "";
         card.innerHTML =
           '<video src="' + escH(v.playUrl) + '" controls preload="none" playsinline></video>' +
@@ -14684,7 +14723,7 @@
           '  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">' + badges.join("") + "</div>" +
           '  <div style="font-weight:700;font-size:12px;word-break:break-all;">' + escH(v.fileName) + "</div>" +
           promptLine +
-          '  <div style="opacity:.7;font-size:11px;display:flex;justify-content:space-between;"><span>' + escH(fmtTime(v.mtimeIso)) + "</span><span>" + sizeMb + " MB</span></div>" +
+          '  <div style="opacity:.7;font-size:12px;display:flex;justify-content:space-between;"><span>' + escH(fmtTime(v.mtimeIso)) + "</span><span>" + sizeMb + " MB</span></div>" +
           '  <a class="amzssa-action-btn primary" style="text-align:center;text-decoration:none;padding:5px 10px;font-size:12px;" href="' + escH(v.downloadUrl) + '" download="' + escH(v.fileName) + '">💾 下载高清 MP4</a>' +
           "</div>";
         grid.appendChild(card);
@@ -14757,8 +14796,8 @@
               '  <div style="opacity:.74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escH(job.promptPreview || "视频任务") + "</div>" +
               "</div>" +
               (job.status === "queued"
-                ? '<button type="button" class="amzssa-action-btn" style="padding:4px 10px;font-size:11.5px;white-space:nowrap;" data-cancel-id="' + escH(job.id) + '">取消排队</button>'
-                : '<span style="font-size:11.5px;color:var(--amzssa-text-amber);font-weight:600;white-space:nowrap;">处理中</span>');
+                ? '<button type="button" class="amzssa-action-btn" style="padding:4px 10px;font-size:12px;white-space:nowrap;" data-cancel-id="' + escH(job.id) + '">取消排队</button>'
+                : '<span style="font-size:12px;color:var(--amzssa-text-amber);font-weight:600;white-space:nowrap;">处理中</span>');
             var cBtn = row.querySelector("[data-cancel-id]");
             if (cBtn) {
               cBtn.addEventListener("click", async function () {
@@ -15416,7 +15455,7 @@
       '  <div class="amzssa-cmdk-list" id="amzssa-cmdk-list"></div>' +
       '  <div class="amzssa-cmdk-footer">' +
       "    <span>↑↓ 选择 · Enter 立即执行 · Alt+0~8 快捷直开</span>" +
-      "    <span>AMZSSA Visual Studio v5.47</span>" +
+      "    <span>AMZSSA Visual Studio v1.1.0</span>" +
       "  </div>" +
       "</div>";
     document.body.appendChild(bd);
@@ -16180,7 +16219,7 @@
         '<div class="amzssa-gl-bar">' +
         '  <span class="amzssa-gl-counter amzssa-tabular"></span>' +
         '  <span class="amzssa-gl-title" style="max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>' +
-        '  <button type="button" class="amzssa-action-btn primary amzssa-gl-dl" style="padding:5px 12px;font-size:11.5px;">下载原图</button>' +
+        '  <button type="button" class="amzssa-action-btn primary amzssa-gl-dl" style="padding:5px 12px;font-size:12px;">下载原图</button>' +
         "</div>";
       document.body.appendChild(lb);
 

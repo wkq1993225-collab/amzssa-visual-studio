@@ -95,3 +95,4 @@ amzssa-visual-studio/
 - 本项目由 **卖家互助团（AMZSSA）** 整理开源，基于 [MIT License](LICENSE) 免费开放使用、修改与商用；
 - 无限画布前端底层架构源自优秀的开源项目 [`basketikun/infinite-canvas`](https://github.com/basketikun/infinite-canvas)（MIT License），特此致谢！
 - 图像前景精准分离采用开源模型 [IS-Net / DIS](https://github.com/xuebinqin/DIS)（Apache-2.0）。
+- 中文排版与去 AI 味高密度界面细节精校参考了 [unslop](https://github.com/heydamir/unslop)（Damir Sokolovsky `@heydamir`，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 协议）与 [Impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0）。

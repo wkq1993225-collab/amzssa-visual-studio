@@ -1,5 +1,7 @@
 /* ============================================================================
- * 卖家互助团 · AI 电商视觉工作台（AMZSSA Visual Studio v5.23）
+ * 卖家互助团 · AI 电商视觉工作台（AMZSSA Visual Studio v1.1.0）
+ * CJK typography calibration adapted from unslop by Damir Sokolovsky
+ * (@heydamir, https://github.com/heydamir/unslop), licensed under CC BY 4.0.
  * 对齐 DESIGN_中控台UI配色与交互组件规范 v2.0（净室高定编辑美学）
  * - 四套无缝跨台主题（warm 暖石 / emerald 松墨 / slate 深海 / dark 暗房校色）
  * - 双态零遮挡指令舱（工作台二层建筑指令带 + 画布单行避让悬浮镜面舱）
@@ -41,7 +43,7 @@ html[data-amzssa-theme="warm"] {
   --amzssa-border-strong: #D4CFC5;
   --amzssa-ink-1: #18181B;
   --amzssa-ink-2: #57534E;
-  --amzssa-ink-3: #78716C;
+  --amzssa-ink-3: #57534E;
 
   /* 品牌强调色（严格控制对比度 >= 5.0:1） */
   --amzssa-accent: #B45309;
@@ -74,7 +76,10 @@ html[data-amzssa-theme="warm"] {
   --amzssa-glass-bg: rgba(255, 255, 255, 0.90);
   --amzssa-menu-bg: rgba(255, 255, 255, 0.97);
   --amzssa-glass-border: rgba(24, 24, 27, 0.11);
-  --amzssa-glass-shadow: 0 12px 32px -10px rgba(24, 24, 27, 0.14), 0 2px 6px rgba(24, 24, 27, 0.05);
+  --amzssa-font-sans: "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --amzssa-shadow-card: 0 1px 2px -1px rgba(24, 24, 27, 0.05), 0 2px 4px -2px rgba(24, 24, 27, 0.04), 0 4px 8px -3px rgba(24, 24, 27, 0.04), 0 8px 16px -6px rgba(24, 24, 27, 0.04), 0 16px 32px -12px rgba(24, 24, 27, 0.05), 0 24px 48px -20px rgba(24, 24, 27, 0.05);
+  --amzssa-shadow-float: 0 1px 2px -1px rgba(24, 24, 27, 0.08), 0 2px 4px -2px rgba(24, 24, 27, 0.06), 0 4px 8px -3px rgba(24, 24, 27, 0.06), 0 8px 16px -6px rgba(24, 24, 27, 0.07), 0 16px 32px -12px rgba(24, 24, 27, 0.09), 0 28px 56px -20px rgba(24, 24, 27, 0.12);
+  --amzssa-glass-shadow: var(--amzssa-shadow-float);
   --amzssa-specular-line: linear-gradient(90deg, transparent 4%, rgba(255, 255, 255, 0.96) 50%, transparent 96%);
   --amzssa-pill-bg: #FFFFFF;
   --amzssa-pill-hover-bg: #F5F2EB;
@@ -138,7 +143,7 @@ html[data-amzssa-theme="emerald"] {
   --amzssa-border-strong: #B6CBC5;
   --amzssa-ink-1: #102A28;
   --amzssa-ink-2: #476360;
-  --amzssa-ink-3: #647F7C;
+  --amzssa-ink-3: #47584F;
 
   --amzssa-accent: #105A55;
   --amzssa-accent-hover: #0B433F;
@@ -227,7 +232,7 @@ html[data-amzssa-theme="slate"] {
   --amzssa-border-strong: #C0CCDC;
   --amzssa-ink-1: #0F172A;
   --amzssa-ink-2: #475569;
-  --amzssa-ink-3: #64748B;
+  --amzssa-ink-3: #475569;
 
   --amzssa-accent: #0F4C81;
   --amzssa-accent-hover: #0B3961;
@@ -287,36 +292,41 @@ html[data-amzssa-theme="slate"] {
 
 html.dark,
 html[data-amzssa-theme="dark"] {
-  --background: #131210;
+  --amzssa-surface-page: #0B0C0E;
+  --amzssa-surface-sheet: #111317;
+  --amzssa-surface-menu: #181B21;
+  --amzssa-surface-tray: #20242C;
+
+  --background: var(--amzssa-surface-page);
   --foreground: #F5F3EF;
-  --card: #1C1A17;
+  --card: var(--amzssa-surface-sheet);
   --card-foreground: #F5F3EF;
-  --popover: #1C1A17;
+  --popover: var(--amzssa-surface-menu);
   --popover-foreground: #F5F3EF;
   --primary: #F5F3EF;
-  --primary-foreground: #141210;
-  --secondary: #26231F;
+  --primary-foreground: #0B0C0E;
+  --secondary: var(--amzssa-surface-menu);
   --secondary-foreground: #F5F3EF;
-  --muted: #26231F;
+  --muted: var(--amzssa-surface-menu);
   --muted-foreground: #A8A29E;
-  --accent: #2C2924;
+  --accent: var(--amzssa-surface-tray);
   --accent-foreground: #F5F3EF;
   --border: rgba(245, 242, 235, 0.11);
-  --input: rgba(245, 242, 235, 0.15);
+  --input: rgba(245, 242, 235, 0.16);
   --ring: #D97706;
-  --sidebar: #181613;
+  --sidebar: var(--amzssa-surface-sheet);
   --sidebar-foreground: #F5F3EF;
   --sidebar-border: rgba(245, 242, 235, 0.10);
 
-  --amzssa-bg-canvas: #131210;
-  --amzssa-bg-surface: #1C1A17;
-  --amzssa-bg-subtle: #26231F;
-  --amzssa-bg-elevated: #221F1B;
+  --amzssa-bg-canvas: var(--amzssa-surface-page);
+  --amzssa-bg-surface: var(--amzssa-surface-sheet);
+  --amzssa-bg-subtle: var(--amzssa-surface-menu);
+  --amzssa-bg-elevated: var(--amzssa-surface-tray);
   --amzssa-border: rgba(245, 242, 235, 0.11);
   --amzssa-border-strong: rgba(245, 242, 235, 0.20);
   --amzssa-ink-1: #F5F3EF;
   --amzssa-ink-2: #B5AFA6;
-  --amzssa-ink-3: #857E75;
+  --amzssa-ink-3: #A8A29E;
 
   --amzssa-accent: #C2610C;
   --amzssa-accent-hover: #D97706;
@@ -452,11 +462,12 @@ header nav a[class*="dark:after:bg-stone-100"]::after {
 }
 
 .amzssa-theme-seg {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 2px;
-  border-radius: 10px;
+  padding: 3px;
+  border-radius: 11px;
   background: var(--amzssa-seg-track);
   border: 1px solid var(--amzssa-border);
 }
@@ -470,7 +481,7 @@ header nav a[class*="dark:after:bg-stone-100"]::after {
   border: 1px solid transparent;
   background: transparent;
   color: var(--amzssa-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -514,7 +525,7 @@ header nav a[class*="dark:after:bg-stone-100"]::after {
   border: 1px solid transparent;
   background: transparent;
   color: var(--amzssa-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
@@ -604,7 +615,7 @@ html:not(.dark) [class*="border-stone-200"] {
   border-bottom: 1px solid var(--amzssa-border);
   box-shadow: 0 1px 3px rgba(24, 24, 27, 0.04);
   backdrop-filter: blur(18px) saturate(140%);
-  font-family: "Inter", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 12px;
   line-height: 1;
   box-sizing: border-box;
@@ -702,7 +713,7 @@ body.amzssa-canvas-left-collapsed #amzssa-studio-dock.amzssa-dock-top {
   background: var(--amzssa-pill-bg);
   color: var(--amzssa-ink-2);
   border: 1px solid var(--amzssa-border);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -787,7 +798,7 @@ body.amzssa-canvas-left-collapsed #amzssa-studio-dock.amzssa-dock-top {
   background: var(--amzssa-accent);
   border-color: var(--amzssa-accent);
   color: #FFFFFF;
-  box-shadow: 0 4px 12px -4px rgba(180, 83, 9, 0.35);
+  box-shadow: 0 2px 4px -2px rgba(24, 24, 27, 0.12), 0 6px 14px -4px rgba(24, 24, 27, 0.18);
   transform: translateY(-1px);
 }
 
@@ -801,7 +812,7 @@ body.amzssa-canvas-left-collapsed #amzssa-studio-dock.amzssa-dock-top {
   background: var(--amzssa-craft);
   border-color: transparent;
   color: #FFFFFF;
-  box-shadow: 0 4px 14px -4px rgba(16, 90, 85, 0.45);
+  box-shadow: 0 2px 4px -2px rgba(24, 24, 27, 0.14), 0 6px 16px -4px rgba(24, 24, 27, 0.22);
 }
 
 #amzssa-studio-dock .amzssa-btn-runall .amzssa-ico {
@@ -810,7 +821,7 @@ body.amzssa-canvas-left-collapsed #amzssa-studio-dock.amzssa-dock-top {
 
 #amzssa-studio-dock .amzssa-btn-runall:hover {
   background: var(--amzssa-craft-hover);
-  box-shadow: 0 6px 18px -4px rgba(16, 90, 85, 0.55);
+  box-shadow: 0 4px 8px -3px rgba(24, 24, 27, 0.16), 0 10px 22px -6px rgba(24, 24, 27, 0.26);
   transform: translateY(-1px);
 }
 
@@ -843,19 +854,19 @@ body.amzssa-canvas-left-collapsed #amzssa-studio-dock.amzssa-dock-top {
 
 #amzssa-studio-dock.amzssa-dock-top .amzssa-pill {
   padding: 4px 6px;
-  font-size: 11px;
+  font-size: 12px;
   gap: 4px;
 }
 
 #amzssa-studio-dock.amzssa-dock-top .amzssa-btn {
   padding: 6px 6px;
-  font-size: 11px;
+  font-size: 12px;
   gap: 3px;
 }
 
 #amzssa-studio-dock.amzssa-dock-top .amzssa-btn-runall {
   padding: 10px 16px;
-  font-size: 11.5px;
+  font-size: 12px;
   gap: 4px;
 }
 
@@ -941,7 +952,7 @@ body.amzssa-route-canvas-editor #amzssa-canvas-theme-seg {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  font-family: "Inter", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .amzssa-modal-card {
@@ -1107,7 +1118,7 @@ body.amzssa-route-canvas-editor #amzssa-canvas-theme-seg {
 
 .amzssa-drop-badge {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
@@ -1426,7 +1437,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   cursor: pointer;
   color: #FFFFFF;
   background: var(--amzssa-accent);
-  box-shadow: 0 8px 20px -6px rgba(180, 83, 9, 0.42);
+  box-shadow: 0 4px 10px -4px rgba(24, 24, 27, 0.16), 0 8px 20px -6px rgba(24, 24, 27, 0.22);
   transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), background-color 0.14s ease, box-shadow 0.14s ease;
   white-space: nowrap;
 }
@@ -1434,7 +1445,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 .amzssa-node-cta-btn:hover {
   background: var(--amzssa-accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px -6px rgba(180, 83, 9, 0.52);
+  box-shadow: 0 4px 12px -4px rgba(24, 24, 27, 0.20), 0 10px 24px -6px rgba(24, 24, 27, 0.28);
 }
 
 .amzssa-node-cta-btn.gen {
@@ -1458,7 +1469,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 
 .amzssa-node-cta-btn.mini {
   padding: 6px 11px;
-  font-size: 11.5px;
+  font-size: 12px;
   border-radius: 8px;
   background: var(--amzssa-btn-mini-bg);
   color: var(--amzssa-btn-mini-ink);
@@ -1474,7 +1485,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 
 .amzssa-node-cta-hint {
   pointer-events: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--amzssa-node-hint-ink);
   background: var(--amzssa-node-hint-bg);
@@ -1545,7 +1556,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid rgba(220, 38, 38, 0.28);
   background: rgba(220, 38, 38, 0.10);
   color: var(--amzssa-text-danger);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
@@ -1580,7 +1591,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border-radius: 999px;
   background: var(--amzssa-bg-subtle);
   border: 1px solid var(--amzssa-border);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .amzssa-prop-chip img {
@@ -1654,7 +1665,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: none;
   background: var(--amzssa-accent);
   color: #FFFFFF;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -1672,7 +1683,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-1);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.14s ease, border-color 0.14s ease;
@@ -1720,7 +1731,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid transparent;
   background: transparent;
   color: var(--amzssa-ink-2);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 4px 9px;
   border-radius: 7px;
@@ -1748,7 +1759,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 
 .amzssa-node-cta-layer.corner-mode .amzssa-vid-orient-btn {
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .amzssa-node-cta-layer.video-top-mode {
@@ -1765,7 +1776,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 
 .amzssa-node-cta-layer.video-top-mode .amzssa-vid-dur-btn {
   padding: 2px 7px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .amzssa-tpl-vid-dur-grid {
@@ -1793,7 +1804,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 }
 
 .amzssa-tpl-vid-dur-card small {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--amzssa-ink-2);
 }
@@ -1817,7 +1828,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   background: var(--amzssa-glass-bg);
   border: 1px solid var(--amzssa-accent-border);
   color: var(--amzssa-ink-1);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.45;
   text-align: center;
@@ -1854,7 +1865,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 }
 
 .amzssa-tpl-vid-orient-card small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--amzssa-ink-2);
 }
@@ -1913,7 +1924,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* 10. 爆款视频拆解 & 画布目标场景参考图 */
@@ -1998,7 +2009,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 
 .amzssa-scene-preset-chip span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -2083,7 +2094,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 
 .amzssa-dim-unit-btn {
   padding: 3px 9px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   border: none;
   background: transparent;
@@ -2109,7 +2120,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-1);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
@@ -2150,7 +2161,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 }
 
 .amzssa-dim-num-field label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--amzssa-ink-2);
   font-weight: 600;
 }
@@ -2189,7 +2200,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border-radius: 8px;
   background: var(--amzssa-craft-soft);
   border: 1px solid var(--amzssa-craft-border);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--amzssa-text-emerald);
 }
@@ -2200,7 +2211,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-glass-bg);
   color: var(--amzssa-text-sky);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
@@ -2226,7 +2237,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 }
 
 .amzssa-node-cta-layer.video-top-mode .amzssa-vid-endlock-btn {
-  font-size: 10.5px;
+  font-size: 12px;
   padding: 3px 8px;
 }
 
@@ -2271,7 +2282,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--amzssa-ink-2);
   text-align: center;
   padding: 4px;
@@ -2279,7 +2290,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 }
 
 .amzssa-endframe-title {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   display: -webkit-box;
@@ -2302,16 +2313,16 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 
 .amzssa-node-cta-layer.video-idle-mode .amzssa-vid-orient-btn {
   padding: 3px 9px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .amzssa-node-cta-layer.video-idle-mode .amzssa-vid-dur-btn {
   padding: 2px 6px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .amzssa-node-cta-layer.video-idle-mode .amzssa-node-cta-hint {
-  font-size: 10px;
+  font-size: 12px;
   padding: 2px 7px;
 }
 
@@ -2324,7 +2335,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 [data-node-id].amzssa-node-is-error.amzssa-has-cta-overlay .text-red-400 {
   position: relative;
   transform: translateY(-68px);
-  font-size: 11px !important;
+  font-size: 12px !important;
   line-height: 1.3 !important;
   max-height: 44px;
   overflow: hidden;
@@ -2351,7 +2362,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px dashed var(--amzssa-border-strong);
   background: transparent;
   color: var(--amzssa-ink-2);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
   align-self: flex-start;
 }
@@ -2395,7 +2406,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-input-bg);
   color: var(--amzssa-ink-1);
-  font-size: 11px;
+  font-size: 12px;
   outline: none;
 }
 
@@ -2416,7 +2427,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   background: var(--amzssa-craft-soft);
   border: 1px solid var(--amzssa-craft-border);
   color: var(--amzssa-text-emerald);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   width: 100%;
   box-sizing: border-box;
@@ -2528,7 +2539,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border-radius: 5px;
   background: rgba(24, 24, 27, 0.86);
   color: #FDE68A;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -2555,7 +2566,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-input-bg);
   color: var(--amzssa-ink-1);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .amzssa-mp-copy-box {
@@ -2591,7 +2602,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   background: var(--amzssa-accent);
   border-color: transparent;
   color: #FFFFFF;
-  box-shadow: 0 6px 16px -6px rgba(180, 83, 9, 0.40);
+  box-shadow: 0 2px 6px -2px rgba(24, 24, 27, 0.14), 0 6px 16px -6px rgba(24, 24, 27, 0.20);
 }
 
 .amzssa-ac-preset-bar {
@@ -2606,7 +2617,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-1);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -2635,7 +2646,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-1);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -2667,7 +2678,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-1);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -2720,7 +2731,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-1);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -2742,7 +2753,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
 
 .amzssa-ang-ref-ok {
   flex: 1;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--amzssa-text-emerald);
   white-space: nowrap;
@@ -2806,7 +2817,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-input-bg);
   color: var(--amzssa-ink-1);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -2841,7 +2852,7 @@ body.amzssa-route-canvas-editor .amzssa-toast {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-1);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
@@ -2898,7 +2909,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-input-bg);
   color: var(--amzssa-ink-1);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .amzssa-ac-prop-del {
@@ -2922,7 +2933,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   border: 1px solid var(--amzssa-accent-border);
   background: var(--amzssa-accent-soft);
   color: var(--amzssa-accent-ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* 视频卡爆款钩子强化按钮与弹窗 */
@@ -2944,7 +2955,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   border: 1px solid transparent;
   background: #C2410C;
   color: #FFFFFF;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -2967,7 +2978,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-glass-bg);
   color: var(--amzssa-ink-1);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -3030,7 +3041,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 }
 
 .amzssa-char-anchor-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   display: -webkit-box;
@@ -3191,7 +3202,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   justify-content: center;
   padding: 2px 5px;
   border-radius: 5px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   background: var(--amzssa-bg-subtle);
@@ -3256,7 +3267,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   align-items: center;
   justify-content: space-between;
   padding: 5px 9px 7px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3339,7 +3350,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 }
 
 .amzssa-menu-desc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--amzssa-ink-2);
   line-height: 1.3;
   white-space: nowrap;
@@ -3350,7 +3361,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 .amzssa-menu-kbd {
   flex-shrink: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 5px;
   border-radius: 5px;
@@ -3378,7 +3389,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 }
 
 .amzssa-telemetry-tag {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
@@ -3393,7 +3404,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   padding: 6px 9px;
   border-top: 1px solid var(--amzssa-border);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--amzssa-ink-3);
   font-variant-numeric: tabular-nums;
   display: flex;
@@ -3436,7 +3447,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-bg-subtle);
   color: var(--amzssa-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -3452,7 +3463,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 
 .amzssa-cmdk-trigger kbd {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 10px;
+  font-size: 12px;
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--amzssa-bg-surface);
@@ -3469,7 +3480,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   border: 1px solid var(--amzssa-craft-border);
   background: var(--amzssa-craft-soft);
   color: var(--amzssa-craft-ink);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -3518,7 +3529,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 
 #amzssa-studio-dock.amzssa-dock-top .amzssa-pod-trigger {
   padding: 5px 6px;
-  font-size: 11px;
+  font-size: 12px;
   gap: 3px;
 }
 
@@ -3533,7 +3544,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 
 #amzssa-studio-dock.amzssa-dock-top .amzssa-quality-seg .amzssa-qual-opt {
   padding: 3px 6px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 #amzssa-studio-dock.amzssa-dock-top .amzssa-dock-sep {
@@ -3550,7 +3561,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 
 #amzssa-studio-dock.amzssa-dock-top .amzssa-btn {
   padding: 5px 7px;
-  font-size: 11px;
+  font-size: 12px;
   gap: 3px;
 }
 
@@ -3673,7 +3684,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   align-items: flex-start;
   justify-content: center;
   padding-top: min(12vh, 108px);
-  font-family: "Inter", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .amzssa-cmdk-card {
@@ -3738,7 +3749,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 
 .amzssa-cmdk-group {
   padding: 6px 10px 4px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--amzssa-ink-3);
@@ -3772,7 +3783,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   padding: 8px 14px;
   border-top: 1px solid var(--amzssa-border);
   background: var(--amzssa-modal-subtle);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--amzssa-ink-3);
 }
 
@@ -3830,7 +3841,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 
 .amzssa-bento-num {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--amzssa-accent);
   padding: 2px 6px;
@@ -3846,7 +3857,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
 }
 
 .amzssa-bento-desc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--amzssa-ink-2);
   line-height: 1.45;
 }
@@ -3856,7 +3867,7 @@ html[data-amzssa-theme="dark"] #amzssa-btn-remove-props.is-active .amzssa-ico {
   align-items: center;
   justify-content: space-between;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--amzssa-accent-ink);
 }
@@ -3955,7 +3966,7 @@ main article.amzssa-visual-card:hover .amzssa-card-visual-cover img {
   color: #FAF9F6;
   border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(8px);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   max-width: calc(100% - 20px);
   white-space: nowrap;
@@ -3971,7 +3982,7 @@ main article.amzssa-visual-card:hover .amzssa-card-visual-cover img {
   border-radius: 999px;
   background: var(--amzssa-accent);
   color: #FFFFFF;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   opacity: 0;
   transform: translateY(-4px);
@@ -3993,7 +4004,7 @@ main article.amzssa-visual-card:hover .amzssa-card-enter-chip {
   background-image: radial-gradient(var(--amzssa-border-strong) 1px, transparent 1px);
   background-size: 14px 14px;
   color: var(--amzssa-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   gap: 8px;
 }
@@ -4507,7 +4518,7 @@ main article.amzssa-visual-card:hover::after {
   color: #FFFFFF;
   font-weight: 700;
   padding: 5px 11px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 6px 16px rgba(4, 120, 87, 0.36);
   transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -4548,7 +4559,7 @@ main article.amzssa-visual-card:hover::after {
 }
 
 .amzssa-propagate-thumb-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--amzssa-ink-1);
   white-space: nowrap;
@@ -4575,7 +4586,7 @@ main article.amzssa-visual-card:hover::after {
   gap: 4px;
   padding: 4px 9px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--amzssa-craft-soft);
@@ -4590,7 +4601,7 @@ main article.amzssa-visual-card:hover::after {
   background: var(--amzssa-craft-soft);
   border: 1px solid var(--amzssa-craft-border);
   color: var(--amzssa-text-emerald);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -4615,7 +4626,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid var(--amzssa-border-strong);
   background: transparent;
   color: var(--amzssa-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -4656,7 +4667,7 @@ main article.amzssa-visual-card:hover::after {
   background: var(--amzssa-craft-soft);
   border: 1px solid var(--amzssa-craft-border);
   color: var(--amzssa-text-emerald);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -4671,7 +4682,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid var(--amzssa-border-strong);
   background: transparent;
   color: var(--amzssa-ink-2);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -4686,11 +4697,12 @@ main article.amzssa-visual-card:hover::after {
 
 /* v5.40 全局画质档位一键切换器（极速 1K vs 商业精修 2K） */
 .amzssa-quality-seg {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 2px;
-  border-radius: 10px;
+  padding: 3px;
+  border-radius: 11px;
   background: var(--amzssa-seg-track);
   border: 1px solid var(--amzssa-border);
   flex-shrink: 0;
@@ -4706,7 +4718,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid transparent;
   background: transparent;
   color: var(--amzssa-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -4730,7 +4742,7 @@ main article.amzssa-visual-card:hover::after {
   background: var(--amzssa-craft);
   color: #FFFFFF;
   border-color: var(--amzssa-craft);
-  box-shadow: 0 2px 8px -2px rgba(16, 90, 85, 0.42);
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.16);
 }
 
 /* v5.40 锁原图面料像素 · 2K 高写实换景工坊弹窗组件 */
@@ -4764,7 +4776,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-pill-bg);
   color: var(--amzssa-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -4826,7 +4838,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(18, 17, 15, 0.78);
   color: #FAF9F6;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   user-select: none;
@@ -4904,7 +4916,7 @@ main article.amzssa-visual-card:hover::after {
 
 #amzssa-studio-dock.amzssa-dock-top .amzssa-btn-sku-dock {
   padding: 5px 7px;
-  font-size: 11px;
+  font-size: 12px;
   gap: 3px;
 }
 
@@ -5005,7 +5017,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid var(--amzssa-border-strong);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -5105,7 +5117,7 @@ main article.amzssa-visual-card:hover::after {
   border-radius: 6px;
   background: rgba(18, 17, 15, 0.84);
   color: #FAF9F6;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -5131,7 +5143,7 @@ main article.amzssa-visual-card:hover::after {
 }
 
 .amzssa-sku-card-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--amzssa-ink-2);
   line-height: 1.4;
 }
@@ -5151,7 +5163,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid var(--amzssa-border);
   background: var(--amzssa-modal-subtle);
   color: var(--amzssa-ink-2);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -5179,7 +5191,7 @@ main article.amzssa-visual-card:hover::after {
 
 .amzssa-sku-card-actions .amzssa-action-btn {
   padding: 5px 9px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* Tab 2：两大提速器 + 五维表单 + 14槽位网格 */
@@ -5220,7 +5232,7 @@ main article.amzssa-visual-card:hover::after {
 }
 
 .amzssa-sku-accel-desc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--amzssa-ink-2);
   line-height: 1.45;
 }
@@ -5245,7 +5257,7 @@ main article.amzssa-visual-card:hover::after {
   border-radius: 8px;
   border: 1px solid var(--amzssa-border);
   background: var(--amzssa-bg-surface);
-  font-size: 11.5px;
+  font-size: 12px;
   min-width: 0;
 }
 
@@ -5282,7 +5294,7 @@ main article.amzssa-visual-card:hover::after {
 }
 
 .amzssa-sku-live-readout {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--amzssa-craft-ink);
   font-variant-numeric: tabular-nums;
@@ -5348,7 +5360,7 @@ main article.amzssa-visual-card:hover::after {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--amzssa-ink-1);
   min-width: 0;
@@ -5370,7 +5382,7 @@ main article.amzssa-visual-card:hover::after {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--amzssa-ink-3);
   text-align: center;
   padding: 4px;
@@ -5402,7 +5414,7 @@ main article.amzssa-visual-card:hover::after {
 }
 
 .amzssa-sku-slot-tag {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--amzssa-ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5437,7 +5449,7 @@ main article.amzssa-visual-card:hover::after {
   border-radius: 8px;
   background: var(--amzssa-bg-surface);
   border: 1px solid var(--amzssa-border);
-  font-size: 11.5px;
+  font-size: 12px;
   min-width: 0;
 }
 
@@ -5495,7 +5507,7 @@ main article.amzssa-visual-card:hover::after {
 }
 
 .amzssa-wb-physics-title {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--amzssa-craft-ink);
 }
@@ -5514,7 +5526,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid var(--amzssa-craft-border);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-ink-1);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -5540,7 +5552,7 @@ main article.amzssa-visual-card:hover::after {
   background: var(--amzssa-craft-soft);
   border: 1px solid var(--amzssa-craft-border);
   color: var(--amzssa-craft-ink);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -5577,7 +5589,7 @@ main article.amzssa-visual-card:hover::after {
 }
 
 .amzssa-qfab-head span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--amzssa-ink-2);
 }
 
@@ -5601,7 +5613,7 @@ main article.amzssa-visual-card:hover::after {
 
 .amzssa-qfab-status {
   margin-top: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--amzssa-craft-ink);
 }
@@ -5615,7 +5627,7 @@ main article.amzssa-visual-card:hover::after {
   border: 1px solid var(--amzssa-craft-border);
   background: var(--amzssa-bg-surface);
   color: var(--amzssa-craft-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -5644,9 +5656,424 @@ main article.amzssa-visual-card:hover::after {
   color: var(--amzssa-text-danger);
 }
 
+/* ============================================================================
+ * v1.1.0 Physical Craft 去 AI 味物理工艺、CJK 中文排版精校 & Halden 42px 高密度任务行
+ * CJK typography calibration adapted from unslop by Damir Sokolovsky
+ * (@heydamir, https://github.com/heydamir/unslop), licensed under CC BY 4.0.
+ * ============================================================================ */
 
+html,
+body {
+  font-family: "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  line-break: strict;
+  font-synthesis-style: none;
+  line-height: 1.6;
+}
 
+:lang(zh) em,
+:lang(zh) i {
+  font-style: normal;
+}
 
+h1, h2, h3, h4,
+.amzssa-modal-title {
+  font-weight: 600;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
 
+h1 {
+  font-weight: 700;
+}
 
+.ant-tag,
+.ant-badge,
+.amzssa-halden-spec,
+.amzssa-halden-count,
+.amzssa-pod-badge,
+.amzssa-menu-kbd,
+time {
+  font-variant-numeric: tabular-nums;
+}
 
+/* 1. 分段开关平滑滑动指示胶囊（260ms exponential out） */
+.amzssa-theme-seg.has-thumb .amzssa-theme-opt,
+.amzssa-quality-seg.has-thumb .amzssa-qual-opt {
+  position: relative;
+  z-index: 1;
+}
+
+.amzssa-theme-seg.has-thumb .amzssa-theme-opt.active,
+.amzssa-quality-seg.has-thumb .amzssa-qual-opt.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.amzssa-seg-thumb {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  bottom: 3px;
+  z-index: 0;
+  border-radius: 8px;
+  background: var(--amzssa-bg-surface);
+  border: 1px solid var(--amzssa-border-strong);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08), 0 2px 6px -2px rgba(24, 24, 27, 0.08);
+  pointer-events: none;
+  will-change: transform, width;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, border-color 220ms ease;
+}
+
+.amzssa-quality-seg.is-pro-active .amzssa-seg-thumb {
+  background: var(--amzssa-craft);
+  border-color: var(--amzssa-craft);
+}
+
+/* 2. Ant Design 对比度底线 & 禁用过冲弹簧缓动（cubic-bezier 1.46 -> 0.22,1,0.36,1） */
+.ant-tag-green,
+.ant-tag.ant-tag-green {
+  color: #166534 !important;
+  background: #ECFDF3 !important;
+  border-color: #BBF7D0 !important;
+}
+
+html.dark .ant-tag-green,
+html[data-amzssa-theme="dark"] .ant-tag-green {
+  color: #86EFAC !important;
+  background: rgba(22, 101, 52, 0.32) !important;
+  border-color: rgba(134, 239, 172, 0.32) !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+.ant-input::placeholder,
+.ant-select-selection-placeholder {
+  color: var(--amzssa-ink-3) !important;
+  opacity: 1 !important;
+}
+
+.text-stone-500,
+.text-stone-400,
+.text-muted-foreground {
+  color: var(--amzssa-ink-3) !important;
+}
+
+.ant-checkbox-inner::after,
+.ant-checkbox-checked::after,
+.ant-btn,
+.ant-switch,
+.ant-switch-handle,
+.ant-modal,
+.ant-drawer {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* 3. 反卡套卡（Anti-Nested-Cards）：扁平化 /video 与 /image 工作台内嵌子框，保留单层建筑边界 */
+main > aside.bg-card,
+main > section > div.bg-card {
+  border-radius: 14px;
+  box-shadow: var(--amzssa-card-shadow);
+}
+
+main > aside.bg-card .border-dashed,
+main > section > div.bg-card .border-dashed,
+main > section > div.bg-card [class*="rounded-xl"][class*="border"] {
+  box-shadow: none !important;
+}
+
+main > section > div.bg-card > div > div > div[class*="rounded-lg"][class*="border"],
+main > section > div.bg-card div[class*="rounded-xl"][class*="border"]:not(button) {
+  border-color: transparent !important;
+  background: var(--amzssa-bg-subtle);
+}
+
+/* /video 横竖屏 & 时长分段选项（同心圆角 + 亮暗双态 >= 7:1 对比度） */
+.amzssa-video-seg-grid {
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--amzssa-bg-subtle);
+}
+
+.amzssa-video-seg-btn {
+  border-radius: 11px !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, color 180ms ease;
+}
+
+.amzssa-video-seg-btn[aria-pressed="true"] {
+  background: var(--amzssa-bg-surface) !important;
+  border-color: var(--amzssa-accent-border) !important;
+  color: var(--amzssa-accent-ink) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08) !important;
+}
+
+.amzssa-video-seg-btn[aria-pressed="false"] {
+  background: transparent !important;
+  color: var(--amzssa-ink-2) !important;
+}
+
+.amzssa-video-seg-btn[aria-pressed="false"]:hover {
+  background: var(--amzssa-pill-hover-bg) !important;
+  color: var(--amzssa-ink-1) !important;
+}
+
+/* 4. Halden 42px 高密度分组任务行（/video 左侧生成记录去卡片化） */
+.amzssa-halden-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -4px;
+}
+
+.amzssa-halden-group {
+  margin-bottom: 8px;
+}
+
+.amzssa-halden-group-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amzssa-ink-3);
+  border-bottom: 1px solid var(--amzssa-border);
+  letter-spacing: 0.02em;
+}
+
+.amzssa-halden-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amzssa-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.amzssa-halden-row {
+  display: grid;
+  grid-template-columns: auto 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 5px 8px;
+  border: none;
+  border-bottom: 1px solid var(--amzssa-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--amzssa-ink-1);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.amzssa-halden-row:hover {
+  background: var(--amzssa-bg-subtle);
+}
+
+.amzssa-halden-row.is-active {
+  background: var(--amzssa-accent-soft);
+}
+
+.amzssa-halden-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.amzssa-halden-dot.is-pending {
+  background: #D97706;
+  animation: amzssaPulseDot 1.6s ease-in-out infinite;
+}
+
+.amzssa-halden-dot.is-success {
+  background: #15803D;
+}
+
+.amzssa-halden-dot.is-failed {
+  background: #DC2626;
+}
+
+@keyframes amzssaPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.84); }
+}
+
+.amzssa-halden-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.amzssa-halden-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--amzssa-ink-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.amzssa-halden-spec {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--amzssa-ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.amzssa-halden-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.amzssa-row-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--amzssa-border-strong);
+  background: var(--amzssa-bg-surface);
+  color: var(--amzssa-ink-1);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.amzssa-row-act:hover {
+  background: var(--amzssa-accent-soft);
+  border-color: var(--amzssa-accent-border);
+  color: var(--amzssa-accent-ink);
+}
+
+.amzssa-row-act.is-primary {
+  background: var(--amzssa-craft);
+  border-color: var(--amzssa-craft);
+  color: #FFFFFF;
+}
+
+.amzssa-row-act.is-primary:hover {
+  background: var(--amzssa-craft-hover);
+  border-color: var(--amzssa-craft-hover);
+  color: #FFFFFF;
+}
+
+.amzssa-row-act.is-danger {
+  border-color: rgba(185, 28, 28, 0.35);
+  color: var(--amzssa-text-danger);
+}
+
+.amzssa-row-act.is-danger:hover {
+  background: #B91C1C;
+  border-color: #B91C1C;
+  color: #FFFFFF;
+}
+
+.amzssa-halden-pending-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amzssa-text-amber);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 5. 非对称“慢充(900ms) / 快放(60ms)”防误触长按确认按钮 */
+.amzssa-hold-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(185, 28, 28, 0.38);
+  background: var(--amzssa-bg-surface);
+  color: var(--amzssa-text-danger);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.amzssa-hold-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.amzssa-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(185, 28, 28, 0.22);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  transition: transform 60ms ease-out;
+}
+
+.amzssa-hold-btn.is-holding .amzssa-hold-fill {
+  transform: scaleX(1);
+  transition: transform 900ms linear;
+}
+
+.amzssa-hold-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 6. v5.51 最终 0-告警精修：/video N1 标签对比度、AntD 空态描述对比度、反卡套卡与弹簧变量收敛 */
+:root,
+body,
+.ant-app {
+  --ant-motion-ease-out-back: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  --ant-motion-ease-in-back: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+label.flex.h-9 > span,
+[style*="rgb(120, 113, 108)"],
+[style*="#78716c"],
+[style*="#78716C"] {
+  color: var(--amzssa-ink-2) !important;
+}
+
+.ant-empty-description {
+  color: var(--amzssa-ink-2) !important;
+}
+
+#amzssa-wb-physics-bar {
+  border: none !important;
+  border-top: 1px solid var(--amzssa-border) !important;
+  border-bottom: 1px solid var(--amzssa-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-left: 2px !important;
+  padding-right: 2px !important;
+}
+
+main div.bg-card div[class*="min-h-"][class*="border"] {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

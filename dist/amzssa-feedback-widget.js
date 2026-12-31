@@ -15,8 +15,8 @@
   var noFab = Boolean(scriptEl && scriptEl.getAttribute("data-no-fab") === "1");
   var hostAttr = (scriptEl && scriptEl.getAttribute("data-host")) || "";
   var LAN_TOKEN = "amzssa-studio-local";
-  var REPORTERS = ["运营同事A", "运营同事B", "美工同事C", "运营同事D", "设计同事E", "陈好英"];
-  var REPORTER_ROLES = { "陈好英": "美工" };
+  var REPORTERS = ["运营同事A", "运营同事B", "美工同事C", "运营同事D", "设计同事E", "视觉设计师F"];
+  var REPORTER_ROLES = { "视觉设计师F": "美工" };
   var CATEGORIES = ["🐛 报错/功能用不了", "🎨 出图/效果不好", "💡 想要加新功能/模板", "🐢 速度慢/卡住", "❓ 操作疑问"];
 
   function resolveHubBase() {
@@ -47,28 +47,29 @@
     var style = document.createElement("style");
     style.id = "amzssa-fbw-style";
     style.textContent =
-      "#amzssa-fbw-fab{position:fixed;right:18px;bottom:18px;z-index:2100;padding:9px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 10px 26px rgba(217,119,6,.42);font-family:'PingFang SC','Microsoft YaHei',sans-serif;}" +
-      "#amzssa-fbw-fab:hover{filter:brightness(1.08);transform:translateY(-1px);}" +
-      ".amzssa-fbw-mask{position:fixed;inset:0;z-index:2600;background:rgba(12,10,9,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'PingFang SC','Microsoft YaHei',sans-serif;}" +
-      ".amzssa-fbw-card{width:min(580px,95vw);max-height:90vh;overflow-y:auto;border-radius:16px;background:#1c1917;color:#f5f5f4;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 64px rgba(0,0,0,.5);padding:20px 22px;}" +
+      "#amzssa-fbw-fab{position:fixed;right:18px;bottom:18px;z-index:2100;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:#9a3412;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px -1px rgba(0,0,0,.18),0 2px 4px -2px rgba(0,0,0,.14),0 4px 8px -3px rgba(0,0,0,.12),0 8px 16px -6px rgba(0,0,0,.12),0 16px 32px -12px rgba(0,0,0,.14),0 24px 48px -18px rgba(0,0,0,.16);font-family:'PingFang SC','Noto Sans SC','HarmonyOS Sans SC','Microsoft YaHei UI',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;transition:background-color .16s ease,transform .16s cubic-bezier(.22,1,.36,1);}" +
+      "#amzssa-fbw-fab:hover{background:#7c2d12;transform:translateY(-1px);}" +
+      ".amzssa-fbw-mask{position:fixed;inset:0;z-index:2600;background:rgba(11,12,14,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'PingFang SC','Noto Sans SC','HarmonyOS Sans SC','Microsoft YaHei UI',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}" +
+      ".amzssa-fbw-card{width:min(580px,95vw);max-height:90vh;overflow-y:auto;border-radius:20px;background:#111317;color:#f5f5f4;border:1px solid rgba(255,255,255,.12);box-shadow:0 1px 2px -1px rgba(0,0,0,.32),0 2px 4px -2px rgba(0,0,0,.28),0 4px 8px -3px rgba(0,0,0,.26),0 8px 16px -6px rgba(0,0,0,.28),0 16px 32px -12px rgba(0,0,0,.32),0 28px 56px -20px rgba(0,0,0,.42);padding:20px 22px;}" +
       ".amzssa-fbw-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1);}" +
-      ".amzssa-fbw-title{font-size:15px;font-weight:800;}" +
+      ".amzssa-fbw-title{font-size:15px;font-weight:700;}" +
       ".amzssa-fbw-close{border:none;background:transparent;color:#a8a29e;font-size:20px;cursor:pointer;}" +
       ".amzssa-fbw-lbl{display:block;font-size:12px;font-weight:600;color:#d6d3d1;margin:10px 0 6px;}" +
       ".amzssa-fbw-chips{display:flex;flex-wrap:wrap;gap:6px;}" +
-      ".amzssa-fbw-chip{padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e7e5e4;font-size:12px;font-weight:600;cursor:pointer;}" +
-      ".amzssa-fbw-chip.active{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:transparent;color:#fff;}" +
-      ".amzssa-fbw-in,.amzssa-fbw-sel,.amzssa-fbw-ta{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(168,162,158,.32);background:#262320;color:#f5f5f4;padding:8px 11px;font-size:13px;outline:none;font-family:inherit;}" +
+      ".amzssa-fbw-chip{padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:#181b21;color:#e7e5e4;font-size:12px;font-weight:600;cursor:pointer;}" +
+      ".amzssa-fbw-chip.active{background:#9a3412;border-color:#9a3412;color:#ffffff;}" +
+      ".amzssa-fbw-in,.amzssa-fbw-sel,.amzssa-fbw-ta{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(168,162,158,.32);background:#181b21;color:#f5f5f4;padding:8px 11px;font-size:13px;outline:none;font-family:inherit;}" +
       ".amzssa-fbw-ta{min-height:86px;resize:vertical;}" +
       ".amzssa-fbw-drop{border:1.5px dashed rgba(245,158,11,.55);border-radius:10px;padding:11px;text-align:center;font-size:12px;cursor:pointer;background:rgba(245,158,11,.06);}" +
       ".amzssa-fbw-shots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}" +
       ".amzssa-fbw-shot{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.15);}" +
       ".amzssa-fbw-shot img{width:100%;height:100%;object-fit:cover;}" +
-      ".amzssa-fbw-shot button{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:none;background:rgba(0,0,0,.75);color:#fff;font-size:11px;cursor:pointer;}" +
+      ".amzssa-fbw-shot button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(11,12,14,.82);color:#fff;font-size:12px;line-height:1;cursor:pointer;}" +
       ".amzssa-fbw-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;}" +
-      ".amzssa-fbw-btn{padding:8px 15px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f5f5f4;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;}" +
-      ".amzssa-fbw-btn.primary{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:transparent;color:#fff;}" +
-      ".amzssa-fbw-toast{position:fixed;top:66px;right:18px;z-index:2800;padding:11px 16px;border-radius:12px;background:#14532d;color:#dcfce7;border:1px solid rgba(34,197,94,.55);box-shadow:0 12px 32px rgba(0,0,0,.4);font-size:13px;max-width:440px;font-family:'PingFang SC','Microsoft YaHei',sans-serif;}";
+      ".amzssa-fbw-btn{padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#20242c;color:#f5f5f4;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;}" +
+      ".amzssa-fbw-btn.primary{background:#9a3412;border-color:#9a3412;color:#ffffff;}" +
+      ".amzssa-fbw-btn.primary:hover{background:#7c2d12;border-color:#7c2d12;}" +
+      ".amzssa-fbw-toast{position:fixed;top:66px;right:18px;z-index:2800;padding:11px 16px;border-radius:12px;background:#14532d;color:#dcfce7;border:1px solid rgba(34,197,94,.55);box-shadow:0 1px 2px -1px rgba(0,0,0,.22),0 4px 8px -3px rgba(0,0,0,.18),0 16px 32px -12px rgba(0,0,0,.26);font-size:13px;max-width:440px;font-family:'PingFang SC','Noto Sans SC','HarmonyOS Sans SC','Microsoft YaHei UI',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}";
     document.head.appendChild(style);
   }
 

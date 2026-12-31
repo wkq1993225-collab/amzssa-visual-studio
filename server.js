@@ -23,7 +23,7 @@ const root = path.resolve(__dirname, "dist");
 let port = Number(process.argv[2]) || 3000;
 const bindHost = process.env.CANVAS_BIND_HOST || "127.0.0.1";
 
-const STUDIO_VERSION = "amzssa-visual-studio-v1.0.0-oss";
+const STUDIO_VERSION = "amzssa-visual-studio-v1.1.0-oss";
 const FEEDBACK_BRIDGE_FILE = "";
 const DEFAULT_AGENTAPI_EXE = "";
 

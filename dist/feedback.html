@@ -18,7 +18,9 @@
   </script>
   <style>
     /* =========================================================================
-       AMZSSA FEEDBACK & AI AUTO-REPAIR HUB — v2.1 FINESSE + HALLMARK 6/6
+       AMZSSA FEEDBACK & AI AUTO-REPAIR HUB — v1.1.0 HALDEN + HALLMARK 6/6
+       CJK typography calibration adapted from unslop by Damir Sokolovsky
+       (@heydamir, https://github.com/heydamir/unslop), licensed under CC BY 4.0.
        Unified 4-Theme Token System (warm / emerald / slate / dark) synced via
        localStorage['amzssa-ui-theme']. Zero transition:all, zero border-left>=3px,
        zero gradient CTA slop, zero purple slop, zero UI emojis, full tabular-nums.
@@ -114,10 +116,14 @@
     }
 
     [data-theme="dark"] {
-      --bg-canvas: #131210;
-      --bg-subtle: #23201C;
-      --bg-surface: #1B1916;
-      --bg-hover: #282420;
+      --surface-page: #0B0C0E;
+      --surface-sheet: #111317;
+      --surface-menu: #181B21;
+      --surface-tray: #20242C;
+      --bg-canvas: var(--surface-page);
+      --bg-surface: var(--surface-sheet);
+      --bg-subtle: var(--surface-menu);
+      --bg-hover: var(--surface-tray);
       --ink-primary: #F5F3EF;
       --ink-secondary: #C5BEB4;
       --ink-muted: #9C948A;
@@ -160,9 +166,11 @@
       min-height: 100vh;
       background: var(--bg-canvas);
       color: var(--ink-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      font-family: 'PingFang SC', 'Noto Sans SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
+      line-break: strict;
+      font-synthesis-style: none;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -233,12 +241,13 @@
     }
 
     .segmented {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 2px;
       background: var(--bg-subtle);
       padding: 3px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
     }
 
@@ -248,32 +257,54 @@
       border-color: rgba(255, 255, 255, 0.18);
     }
 
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      bottom: 3px;
+      z-index: 0;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08), 0 2px 6px -2px rgba(24, 24, 27, 0.08);
+      pointer-events: none;
+      will-change: transform, width;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+    }
+
+    [data-theme="emerald"] .topbar .seg-thumb,
+    [data-theme="slate"] .topbar .seg-thumb { background: #FFFFFF; }
+
     .seg-btn {
+      position: relative;
+      z-index: 1;
       border: none;
       background: transparent;
       color: var(--ink-secondary);
       padding: 6px 10px;
-      border-radius: 7px;
+      border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
-      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     [data-theme="emerald"] .topbar .seg-btn,
     [data-theme="slate"] .topbar .seg-btn {
-      color: rgba(248, 250, 252, 0.80);
+      color: rgba(248, 250, 252, 0.84);
     }
 
     .seg-btn.active {
-      background: var(--bg-surface);
       color: var(--ink-primary);
     }
 
-    [data-theme="emerald"] .topbar .seg-btn.active { background: #FFFFFF; color: #0F3B36; }
-    [data-theme="slate"] .topbar .seg-btn.active { background: #FFFFFF; color: #0F2942; }
+    .segmented:not(.has-thumb) .seg-btn.active {
+      background: var(--bg-surface);
+    }
+
+    [data-theme="emerald"] .topbar .seg-btn.active { color: #0F3B36; }
+    [data-theme="slate"] .topbar .seg-btn.active { color: #0F2942; }
 
     .pill {
       display: inline-flex;
@@ -389,7 +420,7 @@
     .kpi-ico.is-boss { background: var(--boss-bg); color: var(--boss); }
 
     .kpi-tag {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       padding: 2px 7px;
       border-radius: 999px;
@@ -455,11 +486,11 @@
     }
 
     .card-title-hint {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--accent-ink);
       background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
+      border: none;
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
@@ -479,7 +510,7 @@
       border-radius: 6px;
       background: var(--accent-soft);
       color: var(--accent-ink);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -550,12 +581,14 @@
     .textarea { min-height: 98px; resize: vertical; }
 
     .dropzone {
-      border: 1.5px dashed var(--border-strong);
-      border-radius: 12px;
+      border: none;
+      border-top: 1px dashed var(--border-strong);
+      border-bottom: 1px dashed var(--border-strong);
+      border-radius: 0;
       padding: 15px 14px;
       text-align: center;
       cursor: pointer;
-      background: var(--bg-subtle);
+      background: transparent;
       color: var(--ink-secondary);
       font-size: 12.5px;
       transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
@@ -569,7 +602,7 @@
 
     .dropzone-spec {
       margin-top: 4px;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--ink-muted);
     }
 
@@ -643,7 +676,7 @@
       font-size: 12px;
       line-height: 1.55;
       background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
+      border: none;
       color: var(--accent-ink);
       display: flex;
       align-items: flex-start;
@@ -652,23 +685,197 @@
 
     .scope-banner.is-boss {
       background: var(--boss-bg);
-      border-color: var(--boss-border);
+      border: none;
       color: var(--boss);
     }
 
     .ticket-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 0;
     }
 
-    .ticket {
-      padding: 15px 17px;
-      border-radius: 14px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-card);
+    /* Halden 43px High-Density Grouped Ticket Rows (Rows, not Cards — 0 nested-cards) */
+    .h-group {
+      margin-bottom: 10px;
+    }
+
+    .h-group-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 30px;
+      padding: 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border-strong);
+      letter-spacing: 0.02em;
+    }
+
+    .h-row-wrap {
+      border-bottom: 1px solid var(--border);
       min-width: 0;
+    }
+
+    .h-row {
+      display: grid;
+      grid-template-columns: 8px auto auto auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 43px;
+      padding: 6px 6px;
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out);
+    }
+
+    .h-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .h-row.is-expanded {
+      background: var(--bg-subtle);
+    }
+
+    .h-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex: none;
+    }
+
+    .h-dot.st-open { background: var(--warn); }
+    .h-dot.st-fixing { background: var(--info); }
+    .h-dot.st-needs_boss { background: var(--boss); }
+    .h-dot.st-resolved { background: var(--ok); }
+    .h-dot.st-verified { background: var(--ink-muted); }
+
+    .h-id {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .h-line {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .h-who {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .h-summary {
+      min-width: 0;
+      font-size: 13px;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .h-acts {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .h-act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 27px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .h-act-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .h-act-btn.ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #FFFFFF;
+    }
+
+    .h-act-btn.ok:hover {
+      background: var(--ok-hover);
+      border-color: var(--ok-hover);
+    }
+
+    .h-drawer {
+      padding: 12px 14px 14px 22px;
+      background: var(--bg-subtle);
+      border-top: 1px dashed var(--border);
+      min-width: 0;
+    }
+
+    /* Asymmetric slow-charge (900ms) / instant-release (60ms) hold-to-delete */
+    .hold-del-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hold-del-fill {
+      position: absolute;
+      inset: 0;
+      background: rgba(185, 28, 28, 0.28);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+      transition: transform 60ms ease-out;
+    }
+
+    .hold-del-btn.is-holding .hold-del-fill {
+      transform: scaleX(1);
+      transition: transform 900ms linear;
+    }
+
+    .hold-del-lbl {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 780px) {
+      .h-row {
+        grid-template-columns: 8px auto minmax(0, 1fr) auto;
+      }
+      .h-line, .h-who { display: none; }
     }
 
     .ticket-head {
@@ -693,7 +900,7 @@
       gap: 4px;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       border: 1px solid transparent;
     }
@@ -715,7 +922,7 @@
     }
 
     .ticket-meta {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--ink-muted);
     }
 
@@ -732,7 +939,7 @@
       border-radius: 10px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--ink-muted);
     }
 
@@ -837,7 +1044,7 @@
     }
 
     .boss-tag {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--boss);
       font-weight: 700;
     }
@@ -848,9 +1055,9 @@
       padding: 34px 20px;
       color: var(--ink-secondary);
       font-size: 13px;
-      border: 1px dashed var(--border-strong);
-      border-radius: 14px;
-      background: var(--bg-subtle);
+      border: none;
+      border-radius: 0;
+      background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1167,8 +1374,8 @@
   <script>
     (function () {
       var LAN_TOKEN = "amzssa-studio-local";
-      var REPORTERS = ["运营同事A", "运营同事B", "美工同事C", "运营同事D", "设计同事E", "陈好英"];
-      var REPORTER_ROLES = { "陈好英": "美工" };
+      var REPORTERS = ["运营同事A", "运营同事B", "美工同事C", "运营同事D", "设计同事E", "视觉设计师F"];
+      var REPORTER_ROLES = { "视觉设计师F": "美工" };
       var CATEGORIES = ["报错/功能用不了", "出图/视频效果不好", "想要加新功能/模板", "速度慢/卡住", "不会操作/求指导"];
       var PRIORITIES = ["急用（正在卡干活）", "常规优化"];
       var LINE_META = {
@@ -1195,6 +1402,26 @@
       };
 
       /* Unified 4-Theme Switcher synced across :3000 / :8800 / :8830 */
+      function syncThemeSegThumb() {
+        var seg = document.querySelector(".topbar .segmented");
+        if (!seg) return;
+        var act = seg.querySelector(".seg-btn.active");
+        if (!act) return;
+        var thumb = seg.querySelector(".seg-thumb");
+        if (!thumb) {
+          thumb = document.createElement("span");
+          thumb.className = "seg-thumb";
+          thumb.setAttribute("aria-hidden", "true");
+          seg.insertBefore(thumb, seg.firstChild);
+          seg.classList.add("has-thumb");
+        }
+        if (act.offsetWidth > 0) {
+          thumb.style.width = act.offsetWidth + "px";
+          thumb.style.transform = "translate3d(" + act.offsetLeft + "px, 0, 0)";
+        }
+      }
+      window.addEventListener("resize", function () { requestAnimationFrame(syncThemeSegThumb); });
+
       function applyTheme(theme, persist) {
         var valid = (theme === "warm" || theme === "emerald" || theme === "slate" || theme === "dark") ? theme : "warm";
         document.documentElement.setAttribute("data-theme", valid);
@@ -1202,6 +1429,8 @@
         document.querySelectorAll("[data-theme-opt]").forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-theme-opt") === valid);
         });
+        syncThemeSegThumb();
+        requestAnimationFrame(syncThemeSegThumb);
         if (persist) {
           try {
             localStorage.setItem("amzssa-ui-theme", valid);
@@ -1546,162 +1775,263 @@
           return;
         }
 
-        listEl.innerHTML = "";
-        filtered.forEach(function (t) {
-          var card = document.createElement("div");
-          card.className = "ticket";
-          var validShots = (Array.isArray(t.screenshots) ? t.screenshots : []).filter(function (s) { return s && s.url; });
-          var shotsHtml = validShots.length
-            ? '<div class="t-shots">' + validShots.map(function (s) {
-                return '<img src="' + esc(s.url) + '" data-full="' + esc(s.url) + '" alt="截图" />';
-              }).join("") + "</div>"
-            : "";
+        if (!window.__AMZSSA_FB_EXPANDED__) window.__AMZSSA_FB_EXPANDED__ = {};
+        var expandedMap = window.__AMZSSA_FB_EXPANDED__;
 
-          var triageHtml = t.aiTriage
-            ? '<div class="ai-box"><b>GPT / LLM 秒级初诊：</b>' + esc(t.aiTriage) + "</div>"
-            : "";
-          var noteHtml = t.aiNote && t.status === "fixing"
-            ? '<div class="ai-box fixing"><b>AI 工程师进展：</b>' + esc(t.aiNote) + "</div>"
-            : "";
-          var resHtml = t.resolution
-            ? '<div class="ai-box resolved"><b>AI 已修复上线：</b>' + esc(t.resolution) +
-              (t.commitHash ? ' <span class="mono" style="opacity:.8;">(' + esc(t.commitHash) + ")</span>" : "") +
-              "</div>"
-            : "";
-          var bossHtml = t.bossDecision
-            ? '<div class="ai-box boss"><b>老板批复：</b>' + esc(t.bossDecision) + "</div>"
-            : "";
-          var validFollows = (Array.isArray(t.followups) ? t.followups : []).filter(Boolean);
-          var followHtml = validFollows.length
-            ? '<div class="followups-box">' +
-              validFollows.map(function (f) {
-                return '<div>↳ <b>' + esc(f.author) + "</b>（" + (f.action === "verify" ? "验收通过" : "补充追问") + " · " + esc(fmtTime(f.at)) + "）：" + esc(f.note) + "</div>";
-              }).join("") + "</div>"
-            : "";
-
-          card.innerHTML =
-            '<div class="ticket-head">' +
-            '  <div class="badges">' +
-            '    <span class="badge st-' + esc(t.status) + '">' + esc(STATUS_META[t.status] || t.status) + "</span>" +
-            '    <span class="badge b-line">' + esc(LINE_META[t.line] || t.line) + "</span>" +
-            (t.severity === "P0" ? '<span class="badge b-p0">P0 紧急</span>' : "") +
-            '    <span class="mono num" style="font-weight:700;font-size:12.5px;">' + esc(t.id) + "</span>" +
-            "  </div>" +
-            '  <div class="ticket-meta num">' + esc(dispatchBadgeText(t)) + " · " + esc(fmtTime(t.createdAt)) + "</div>" +
-            "</div>" +
-            '<div class="ticket-meta">提报人：<b>' + esc(t.reporter) + "</b> ｜ 分类：" + esc(stripLeadingEmoji(t.category)) +
-            (t.pageContext && t.pageContext.url ? ' ｜ 页面：<code class="mono">' + esc(t.pageContext.url) + "</code>" : "") + "</div>" +
-            '<div class="ticket-desc">' + esc(t.description) + "</div>" +
-            (t.pageContext && t.pageContext.lastError ? '<div class="ticket-meta is-err">自动捕获报错：' + esc(t.pageContext.lastError) + "</div>" : "") +
-            buildStageRailHtml(t) +
-            shotsHtml + triageHtml + noteHtml + resHtml + bossHtml + followHtml +
-            '<div class="t-actions">' +
-            (t.status !== "verified" ? '<button type="button" class="btn-sm ok" data-act="verify">我试了已解决</button>' : "") +
-            '<button type="button" class="btn-sm" data-act="reopen">还没好，补充追问</button>' +
-            "</div>";
-
-          card.querySelectorAll(".t-shots img").forEach(function (im) {
-            im.onclick = function () { openLightbox(im.getAttribute("data-full")); };
-          });
-
-          var vBtn = card.querySelector('[data-act="verify"]');
-          if (vBtn) {
-            vBtn.onclick = async function () {
-              var r = await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id) + "/followup", {
-                method: "POST",
-                headers: apiHeaders({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ action: "verify", author: selectedReporter || t.reporter }),
-              });
-              if (r.ok) { toast("已标记为验收通过，感谢反馈"); loadTickets(); }
-            };
+        function bindHoldDelete(btn, ticketId) {
+          var timer = null;
+          var fired = false;
+          function stop() {
+            if (timer) { clearTimeout(timer); timer = null; }
+            btn.classList.remove("is-holding");
           }
-
-          card.querySelector('[data-act="reopen"]').onclick = async function () {
-            var note = window.prompt("请补充说明哪里还没解决（提交后将自动再次唤醒 AI 工程师复查）：");
-            if (!note || !note.trim()) return;
-            var r = await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id) + "/followup", {
-              method: "POST",
-              headers: apiHeaders({ "Content-Type": "application/json" }),
-              body: JSON.stringify({ action: "reopen", author: selectedReporter || t.reporter, note: note.trim() }),
-            });
-            if (r.ok) { toast("已提交补充追问并重新派给 AI 工程师"); loadTickets(); }
-          };
-
-          if (adminPin) {
-            var bp = document.createElement("div");
-            bp.className = "boss-panel";
-            bp.innerHTML =
-              '<span class="boss-tag">管理操作：</span>' +
-              '<select class="select" style="width:auto;padding:4px 8px;font-size:12px;" data-boss="status">' +
-              '  <option value="open"' + (t.status === "open" ? " selected" : "") + '>待接单</option>' +
-              '  <option value="fixing"' + (t.status === "fixing" ? " selected" : "") + '>AI 修复中</option>' +
-              '  <option value="needs_boss"' + (t.status === "needs_boss" ? " selected" : "") + '>待老板拍板</option>' +
-              '  <option value="resolved"' + (t.status === "resolved" ? " selected" : "") + '>已修复待验收</option>' +
-              '  <option value="verified"' + (t.status === "verified" ? " selected" : "") + '>已闭环</option>' +
-              "</select>" +
-              '<select class="select" style="width:auto;padding:4px 8px;font-size:12px;" data-boss="line">' +
-              '  <option value="01"' + (t.line === "01" ? " selected" : "") + '>转 01 视觉</option>' +
-              '  <option value="02"' + (t.line === "02" ? " selected" : "") + '>转 02 底座</option>' +
-              '  <option value="03"' + (t.line === "03" ? " selected" : "") + '>转 03 独立站</option>' +
-              '  <option value="04"' + (t.line === "04" ? " selected" : "") + '>转 04 中台</option>' +
-              '  <option value="05"' + (t.line === "05" ? " selected" : "") + '>转 05 社媒</option>' +
-              '  <option value="00"' + (t.line === "00" ? " selected" : "") + '>转 00 总控</option>' +
-              "</select>" +
-              '<button type="button" class="btn-sm" data-boss="redispatch">重派 AI 修复</button>' +
-              '<button type="button" class="btn-sm" data-boss="decide">老板批复</button>' +
-              '<button type="button" class="btn-sm danger" data-boss="del">删除</button>';
-
-            bp.querySelector('[data-boss="status"]').onchange = async function (e) {
-              await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
-                method: "PATCH",
-                headers: apiHeaders({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ status: e.target.value }),
-              });
-              toast("已更新工单状态");
-              loadTickets();
-            };
-            bp.querySelector('[data-boss="line"]').onchange = async function (e) {
-              await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
-                method: "PATCH",
-                headers: apiHeaders({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ line: e.target.value, redispatch: true }),
-              });
-              toast("已转派至 " + e.target.value + " 业务线并通知对应 AI 引擎");
-              loadTickets();
-            };
-            bp.querySelector('[data-boss="redispatch"]').onclick = async function () {
-              await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
-                method: "PATCH",
-                headers: apiHeaders({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ status: "open", redispatch: true }),
-              });
-              toast("已重新唤醒对应业务线 AI 工程师接单");
-              loadTickets();
-            };
-            bp.querySelector('[data-boss="decide"]').onclick = async function () {
-              var dec = window.prompt("输入老板拍板/指示内容（将同步显示在工单上）：", t.bossDecision || "");
-              if (dec === null) return;
-              await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
-                method: "PATCH",
-                headers: apiHeaders({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ bossDecision: dec }),
-              });
-              toast("老板批复已写入");
-              loadTickets();
-            };
-            bp.querySelector('[data-boss="del"]').onclick = async function () {
-              if (!window.confirm("确认删除工单 " + t.id + "？")) return;
-              await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
+          function start(ev) {
+            if (ev && ev.type === "pointerdown" && ev.button !== 0) return;
+            fired = false;
+            btn.classList.add("is-holding");
+            timer = setTimeout(async function () {
+              fired = true;
+              stop();
+              await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(ticketId), {
                 method: "DELETE",
                 headers: apiHeaders(),
               });
-              toast("已删除工单 " + t.id);
+              toast("已删除工单 " + ticketId);
               loadTickets();
-            };
-            card.appendChild(bp);
+            }, 900);
           }
+          btn.addEventListener("pointerdown", start);
+          btn.addEventListener("pointerup", stop);
+          btn.addEventListener("pointerleave", stop);
+          btn.addEventListener("pointercancel", stop);
+          btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (fired) { fired = false; return; }
+            toast("请长按删除按钮 0.9 秒确认删除（松手即取消）");
+          });
+        }
 
-          listEl.appendChild(card);
+        async function doVerify(t) {
+          var r = await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id) + "/followup", {
+            method: "POST",
+            headers: apiHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ action: "verify", author: selectedReporter || t.reporter }),
+          });
+          if (r.ok) { toast("已标记为验收通过，感谢反馈"); loadTickets(); }
+        }
+
+        async function doReopen(t) {
+          var note = window.prompt("请补充说明哪里还没解决（提交后将自动再次唤醒 AI 工程师复查）：");
+          if (!note || !note.trim()) return;
+          var r = await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id) + "/followup", {
+            method: "POST",
+            headers: apiHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ action: "reopen", author: selectedReporter || t.reporter, note: note.trim() }),
+          });
+          if (r.ok) { toast("已提交补充追问并重新派给 AI 工程师"); loadTickets(); }
+        }
+
+        var groups = [
+          { key: "active", label: "AI 修复中 / 待处理", items: filtered.filter(function (x) { return x.status === "open" || x.status === "fixing" || x.status === "needs_boss"; }) },
+          { key: "resolved", label: "已修复待验收", items: filtered.filter(function (x) { return x.status === "resolved"; }) },
+          { key: "verified", label: "已验收闭环", items: filtered.filter(function (x) { return x.status === "verified"; }) }
+        ].filter(function (g) { return g.items.length > 0; });
+
+        listEl.innerHTML = "";
+        groups.forEach(function (g) {
+          var gEl = document.createElement("div");
+          gEl.className = "h-group";
+          gEl.setAttribute("data-halden-group", g.key);
+          gEl.innerHTML =
+            '<div class="h-group-hd"><span>' + esc(g.label) + '</span><span class="num">' + g.items.length + "</span></div>";
+
+          g.items.forEach(function (t) {
+            var isOpen = Boolean(expandedMap[t.id]);
+            var wrap = document.createElement("div");
+            wrap.className = "h-row-wrap";
+
+            var row = document.createElement("div");
+            row.className = "h-row" + (isOpen ? " is-expanded" : "");
+            row.setAttribute("role", "button");
+            row.setAttribute("tabindex", "0");
+            row.setAttribute("data-ticket-row", t.id);
+
+            var oneLineDesc = String(t.description || "").replace(/\s+/g, " ").trim();
+            var quickHtml = "";
+            if (t.status === "resolved") {
+              quickHtml += '<button type="button" class="h-act-btn ok" data-qact="verify">验收通过 ↵</button>';
+              quickHtml += '<button type="button" class="h-act-btn" data-qact="reopen">追问</button>';
+            } else if (t.status !== "verified") {
+              if (adminPin && t.status === "needs_boss") {
+                quickHtml += '<button type="button" class="h-act-btn ok" data-qact="decide">批复 ↵</button>';
+              }
+              quickHtml += '<button type="button" class="h-act-btn" data-qact="reopen">追问</button>';
+            }
+            quickHtml += '<button type="button" class="h-act-btn" data-qact="toggle">' + (isOpen ? "收起" : "详情") + "</button>";
+
+            row.innerHTML =
+              '<span class="h-dot st-' + esc(t.status) + '" title="' + esc(STATUS_META[t.status] || t.status) + '"></span>' +
+              '<span class="h-id mono num">' + esc(t.id) + "</span>" +
+              '<span class="h-line">' + esc(LINE_META[t.line] || t.line) + "</span>" +
+              '<span class="h-who">' + esc(t.reporter) + "</span>" +
+              '<span class="h-summary" title="' + esc(oneLineDesc) + '">' + (t.severity === "P0" ? "[P0] " : "") + esc(oneLineDesc) + "</span>" +
+              '<span class="h-acts">' + quickHtml + "</span>";
+
+            function toggleExpand() {
+              expandedMap[t.id] = !expandedMap[t.id];
+              renderTickets();
+            }
+
+            row.onclick = toggleExpand;
+            row.onkeydown = function (ev) {
+              if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggleExpand(); }
+            };
+
+            var qVerify = row.querySelector('[data-qact="verify"]');
+            if (qVerify) qVerify.onclick = function (ev) { ev.stopPropagation(); doVerify(t); };
+            var qReopen = row.querySelector('[data-qact="reopen"]');
+            if (qReopen) qReopen.onclick = function (ev) { ev.stopPropagation(); doReopen(t); };
+            var qDecide = row.querySelector('[data-qact="decide"]');
+            if (qDecide) {
+              qDecide.onclick = async function (ev) {
+                ev.stopPropagation();
+                var dec = window.prompt("输入老板拍板/指示内容（将同步显示在工单上）：", t.bossDecision || "");
+                if (dec === null) return;
+                await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
+                  method: "PATCH",
+                  headers: apiHeaders({ "Content-Type": "application/json" }),
+                  body: JSON.stringify({ bossDecision: dec }),
+                });
+                toast("老板批复已写入");
+                loadTickets();
+              };
+            }
+            var qToggle = row.querySelector('[data-qact="toggle"]');
+            if (qToggle) qToggle.onclick = function (ev) { ev.stopPropagation(); toggleExpand(); };
+
+            wrap.appendChild(row);
+
+            if (isOpen) {
+              var drawer = document.createElement("div");
+              drawer.className = "h-drawer";
+
+              var validShots = (Array.isArray(t.screenshots) ? t.screenshots : []).filter(function (s) { return s && s.url; });
+              var shotsHtml = validShots.length
+                ? '<div class="t-shots">' + validShots.map(function (s) {
+                    return '<img src="' + esc(s.url) + '" data-full="' + esc(s.url) + '" alt="截图" />';
+                  }).join("") + "</div>"
+                : "";
+              var triageHtml = t.aiTriage ? '<div class="ai-box"><b>AI 秒级初诊：</b>' + esc(t.aiTriage) + "</div>" : "";
+              var noteHtml = t.aiNote && t.status === "fixing" ? '<div class="ai-box fixing"><b>AI 工程师进展：</b>' + esc(t.aiNote) + "</div>" : "";
+              var resHtml = t.resolution
+                ? '<div class="ai-box resolved"><b>AI 已修复上线：</b>' + esc(t.resolution) +
+                  (t.commitHash ? ' <span class="mono" style="opacity:.8;">(' + esc(t.commitHash) + ")</span>" : "") + "</div>"
+                : "";
+              var bossHtml = t.bossDecision ? '<div class="ai-box boss"><b>老板批复：</b>' + esc(t.bossDecision) + "</div>" : "";
+              var validFollows = (Array.isArray(t.followups) ? t.followups : []).filter(Boolean);
+              var followHtml = validFollows.length
+                ? '<div class="followups-box">' + validFollows.map(function (f) {
+                    return '<div>↳ <b>' + esc(f.author) + "</b>（" + (f.action === "verify" ? "验收通过" : "补充追问") + " · " + esc(fmtTime(f.at)) + "）：" + esc(f.note) + "</div>";
+                  }).join("") + "</div>"
+                : "";
+
+              drawer.innerHTML =
+                '<div class="ticket-head">' +
+                '  <div class="badges">' +
+                '    <span class="badge st-' + esc(t.status) + '">' + esc(STATUS_META[t.status] || t.status) + "</span>" +
+                '    <span class="badge b-line">' + esc(LINE_META[t.line] || t.line) + "</span>" +
+                (t.severity === "P0" ? '<span class="badge b-p0">P0 紧急</span>' : "") +
+                "  </div>" +
+                '  <div class="ticket-meta num">' + esc(dispatchBadgeText(t)) + " · " + esc(fmtTime(t.createdAt)) + "</div>" +
+                "</div>" +
+                '<div class="ticket-meta">提报人：<b>' + esc(t.reporter) + "</b> ｜ 分类：" + esc(stripLeadingEmoji(t.category)) +
+                (t.pageContext && t.pageContext.url ? ' ｜ 页面：<code class="mono">' + esc(t.pageContext.url) + "</code>" : "") + "</div>" +
+                '<div class="ticket-desc">' + esc(t.description) + "</div>" +
+                (t.pageContext && t.pageContext.lastError ? '<div class="ticket-meta is-err">自动捕获报错：' + esc(t.pageContext.lastError) + "</div>" : "") +
+                buildStageRailHtml(t) +
+                shotsHtml + triageHtml + noteHtml + resHtml + bossHtml + followHtml +
+                '<div class="t-actions">' +
+                (t.status !== "verified" ? '<button type="button" class="btn-sm ok" data-act="verify">我试了已解决</button>' : "") +
+                '<button type="button" class="btn-sm" data-act="reopen">还没好，补充追问</button>' +
+                "</div>";
+
+              drawer.querySelectorAll(".t-shots img").forEach(function (im) {
+                im.onclick = function () { openLightbox(im.getAttribute("data-full")); };
+              });
+              var vBtn = drawer.querySelector('[data-act="verify"]');
+              if (vBtn) vBtn.onclick = function () { doVerify(t); };
+              drawer.querySelector('[data-act="reopen"]').onclick = function () { doReopen(t); };
+
+              if (adminPin) {
+                var bp = document.createElement("div");
+                bp.className = "boss-panel";
+                bp.innerHTML =
+                  '<span class="boss-tag">管理操作：</span>' +
+                  '<select class="select" style="width:auto;padding:4px 8px;font-size:12px;" data-boss="status">' +
+                  '  <option value="open"' + (t.status === "open" ? " selected" : "") + '>待接单</option>' +
+                  '  <option value="fixing"' + (t.status === "fixing" ? " selected" : "") + '>AI 修复中</option>' +
+                  '  <option value="needs_boss"' + (t.status === "needs_boss" ? " selected" : "") + '>待老板拍板</option>' +
+                  '  <option value="resolved"' + (t.status === "resolved" ? " selected" : "") + '>已修复待验收</option>' +
+                  '  <option value="verified"' + (t.status === "verified" ? " selected" : "") + '>已闭环</option>' +
+                  "</select>" +
+                  '<select class="select" style="width:auto;padding:4px 8px;font-size:12px;" data-boss="line">' +
+                  '  <option value="01"' + (t.line === "01" ? " selected" : "") + '>转 01 视觉</option>' +
+                  '  <option value="02"' + (t.line === "02" ? " selected" : "") + '>转 02 底座</option>' +
+                  '  <option value="03"' + (t.line === "03" ? " selected" : "") + '>转 03 独立站</option>' +
+                  '  <option value="04"' + (t.line === "04" ? " selected" : "") + '>转 04 中台</option>' +
+                  '  <option value="05"' + (t.line === "05" ? " selected" : "") + '>转 05 社媒</option>' +
+                  '  <option value="00"' + (t.line === "00" ? " selected" : "") + '>转 00 总控</option>' +
+                  "</select>" +
+                  '<button type="button" class="btn-sm" data-boss="redispatch">重派 AI 修复</button>' +
+                  '<button type="button" class="btn-sm" data-boss="decide">老板批复</button>' +
+                  '<button type="button" class="hold-del-btn" data-boss="del" title="按住 0.9 秒确认删除（松手即取消）"><span class="hold-del-fill" aria-hidden="true"></span><span class="hold-del-lbl">长按删除</span></button>';
+
+                bp.querySelector('[data-boss="status"]').onchange = async function (e) {
+                  await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
+                    method: "PATCH",
+                    headers: apiHeaders({ "Content-Type": "application/json" }),
+                    body: JSON.stringify({ status: e.target.value }),
+                  });
+                  toast("已更新工单状态");
+                  loadTickets();
+                };
+                bp.querySelector('[data-boss="line"]').onchange = async function (e) {
+                  await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
+                    method: "PATCH",
+                    headers: apiHeaders({ "Content-Type": "application/json" }),
+                    body: JSON.stringify({ line: e.target.value, redispatch: true }),
+                  });
+                  toast("已转派至 " + e.target.value + " 业务线并通知对应 AI 引擎");
+                  loadTickets();
+                };
+                bp.querySelector('[data-boss="redispatch"]').onclick = async function () {
+                  await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
+                    method: "PATCH",
+                    headers: apiHeaders({ "Content-Type": "application/json" }),
+                    body: JSON.stringify({ status: "open", redispatch: true }),
+                  });
+                  toast("已重新唤醒对应业务线 AI 工程师接单");
+                  loadTickets();
+                };
+                bp.querySelector('[data-boss="decide"]').onclick = async function () {
+                  var dec = window.prompt("输入老板拍板/指示内容（将同步显示在工单上）：", t.bossDecision || "");
+                  if (dec === null) return;
+                  await fetch("/api/amzssa/feedback/tickets/" + encodeURIComponent(t.id), {
+                    method: "PATCH",
+                    headers: apiHeaders({ "Content-Type": "application/json" }),
+                    body: JSON.stringify({ bossDecision: dec }),
+                  });
+                  toast("老板批复已写入");
+                  loadTickets();
+                };
+                bindHoldDelete(bp.querySelector('[data-boss="del"]'), t.id);
+                drawer.appendChild(bp);
+              }
+              wrap.appendChild(drawer);
+            }
+            gEl.appendChild(wrap);
+          });
+          listEl.appendChild(gEl);
         });
       }
 
